@@ -20,7 +20,7 @@ export default defineConfig({
 		},
 
 		lib: {
-			entry: { 'base': './src/index.ts' },
+			entry: { 'base': './src/index.ts', 'fonts': './src/themes/fonts.scss' },
 			fileName: 'lnxjs-components',
 			formats: ['es'],
 		},

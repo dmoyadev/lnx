@@ -24,6 +24,11 @@
    createApp(App).mount('#app')
    ```
    :::
+   The base doesn't load any web font. To use the fonts of the bundled themes from Google Fonts, import them too:
+   ```ts [./main.ts]
+   import 'lnxjs-components/dist/fonts.css'; // [!code ++]
+   ```
+   Or host the fonts yourself, or set `--lnx-font-family-*` to your own.
 3. Set the `data-theme` attribute in your `html` tag to the theme you want to use:
    ::: code-group
    ```html [./index.html] {2}

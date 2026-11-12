@@ -9,6 +9,7 @@ import TokenPreview from '../components/TokenPreview.vue';
 
 import 'virtual:group-icons.css';
 import '../../packages/components/src/themes/base/index.scss';
+import '../../packages/components/src/themes/fonts.scss';
 import './custom.scss';
 
 export default {
