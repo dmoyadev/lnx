@@ -5,6 +5,13 @@
 
 Here new features, changes in the UI/UX, bug fixes, refactors and new documentation added will be registered.
 
+## [v0.11.0](https://github.com/dmoyadev/lnx/compare/v0.10.0...v0.11.0)
+
+<small>📅 Released on: 25 November 2026</small>
+
+- ⚠️ [`[themes]`](https://lnx.dmoya.dev/components/themes) Stop loading Google Fonts in base.css and move them to an optional fonts.css [`ac300b2`](https://github.com/dmoyadev/lnx/commit/ac300b27d2d439ce0e39a3f29bfe29ab17162a3f) <small>Daniel Moya</small>
+- 🐛 [`[shortcuts]`](https://lnx.dmoya.dev/components/shortcuts) Ignore keydown events with no key, which browsers' autofill dispatches [`5f4f672`](https://github.com/dmoyadev/lnx/commit/5f4f672d224f2492bf117645b4ef54a56ada594b) <small>Daniel Moya</small>
+
 ## [v0.10.0](https://github.com/dmoyadev/lnx/compare/v0.9.0...v0.10.0)
 
 <small>📅 Released on: 10 November 2026</small>
