@@ -23,7 +23,7 @@ const ICONS: Record<ButtonVariant, string> = {
 // ⌘Z undoes the newest that can be undone. In a text field, it's the field's own undo
 useEventListener(window, 'keydown', (event) => {
 	const isMod = isMac ? event.metaKey : event.ctrlKey;
-	if(isMod && !event.shiftKey && !event.altKey && event.key.toLowerCase() === 'z' && !event.defaultPrevented
+	if(isMod && !event.shiftKey && !event.altKey && event.key?.toLowerCase() === 'z' && !event.defaultPrevented
 		&& !isTyping(event.target) && toasts.some(item => item.undo)) {
 		event.preventDefault();
 		void undo();

@@ -112,7 +112,8 @@ function comboOf(event: KeyboardEvent) {
 let pending: { combo: string; at: number } | undefined;
 
 function onKeydown(event: KeyboardEvent) {
-	if(event.defaultPrevented || event.repeat || event.isComposing || MODIFIER_KEYS.includes(event.key?.toLowerCase())) { return; }
+	// Browsers' autofill dispatches keydown events with no key
+	if(!event.key || event.defaultPrevented || event.repeat || event.isComposing || MODIFIER_KEYS.includes(event.key.toLowerCase())) { return; }
 
 	const combo = comboOf(event);
 	const typing = isTyping(event.target);
