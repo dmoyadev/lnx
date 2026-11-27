@@ -75,6 +75,24 @@
    > [!TIP]
    > You can check available css variables in each theme docs for global styles or in each component docs for component-specific styles
 
+## Nuxt
+Add the module, and skip steps 2 to 4 above: it adds the stylesheets before your own, auto-imports the components, links with `NuxtLink` and follows the locale of `@nuxtjs/i18n` when your app has it.
+::: code-group
+```ts [nuxt.config.ts]
+export default defineNuxtConfig({
+  modules: [
+    ['lnxjs-components/nuxt', {
+      fonts: true, // Also loads fonts.css. Default false
+      options: { texts: { close: 'Cerrar' } }, // The options of createLnx, except functions and components
+    }],
+  ],
+})
+```
+:::
+
+## Dark mode
+The colors are light by default. Add the `dark` class to `<html>` for the whole app, or to any element for only what is inside it; `light` does the opposite inside a dark page.
+
 ## Language
 Without any setup, the components are in English and show dates as `dd-mm-yyyy`. To change that for the whole app, install `createLnx` in your entry file:
 
@@ -102,22 +120,23 @@ These are all the texts and their defaults:
 <<< ../packages/components/src/config.ts#LnxTexts
 
 ## Sizing
-Buttons and form fields (input, select, date picker, OTP) share the same CSS variables, so they always line up when placed side by side. There are no size props: change these variables instead.
+Buttons and form fields (input, select, date picker, OTP) share the same CSS variables, so they always line up when placed side by side. Change these variables, or use the `size` prop (`sm`, `md` or `lg`) of a component.
 
 | Variable | Default | What it changes |
 |---|---|---|
-| `--lnx-control-height` | `28px` | Height of buttons and fields |
+| `--lnx-control-height` | `var(--lnx-control-height-md)` | Height of buttons and fields |
 | `--lnx-control-padding-x` | `var(--lnx-spacing-2)` | Horizontal space inside them |
 | `--lnx-control-font-size` | `var(--lnx-font-size-small)` | Their text size |
 | `--lnx-control-radius` | `var(--lnx-radius-2)` | Corner radius |
 | `--lnx-control-border-width` | `1px` | Border width |
 | `--lnx-control-gap` | `var(--lnx-spacing-1)` | Space between a field, its label and its messages |
-| `--lnx-control-height-small` | `var(--lnx-spacing-5)` | Height inside `.lnx-size-small` |
-| `--lnx-control-height-large` | `var(--lnx-spacing-7)` | Height inside `.lnx-size-large` |
+| `--lnx-control-height-sm` | `var(--lnx-spacing-5)` | Height of `size="sm"` and inside `.lnx-size-sm` |
+| `--lnx-control-height-md` | `28px` | Height of `size="md"` and inside `.lnx-size-md` |
+| `--lnx-control-height-lg` | `var(--lnx-spacing-7)` | Height of `size="lg"` and inside `.lnx-size-lg` |
 
-For the usual cases there are two classes, `lnx-size-small` and `lnx-size-large`. Put one on a button or a field, or on a container to resize everything inside it, so a row of controls keeps the same height:
+The same sizes are classes: `lnx-size-sm`, `lnx-size-md` and `lnx-size-lg` (`lnx-size-small` and `lnx-size-large` still work). Put one on a container to resize everything inside it, so a row of controls keeps the same height:
 ```vue
-<div class="lnx-size-small">
+<div class="lnx-size-sm">
   <LnxInput placeholder="Search" />
   <LnxSelect v-model="status" :options="statuses" />
   <LnxButton>Filter</LnxButton>

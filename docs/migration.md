@@ -2,6 +2,43 @@
 
 What to change in your code when a version renames or removes something. Each section only lists breaking changes: the [changelog](/components/CHANGELOG) has everything else.
 
+## From 0.11 to 0.12
+
+### Styles are inside `@layer lnx`
+`base.css` now ships in a cascade layer, so any rule of your app that isn't in a layer wins over it without `!important`. Remove the `!important` you added to override the library. If your app puts its own CSS in layers, declare `lnx` first so yours win:
+```css
+@layer lnx, app;
+```
+
+### Headings and text sizes are opt-in
+`base.css` no longer styles `h1`–`h6`, `<small>` nor the font size of `:root`, so it doesn't fight the typography of your app. To keep the old look, add the `lnx-typography` class to `<body>` or to the container that should have it:
+```html
+<body class="lnx-typography">
+```
+
+### `--lnx-control-height-small` and `--lnx-control-height-large` are renamed
+They are now `--lnx-control-height-sm` and `--lnx-control-height-lg`, next to the new `--lnx-control-height-md`. The `lnx-size-small` and `lnx-size-large` classes still work, as do the new `lnx-size-sm`, `lnx-size-md` and `lnx-size-lg`.
+
+### `LnxDropdown` is no longer full width
+It renders a `<div class="lnx-dropdown">` instead of a `<details class="dropdown">`, and is only as wide as its trigger. Add `is-block` where it should fill its container, like a field, and use `v-model:open` instead of `is-open`:
+
+::: code-group
+```vue [Before (0.11)]
+<LnxDropdown :is-open="isOpen">
+  <LnxInput @focus="isOpen = true" />
+  <template #content>…</template>
+</LnxDropdown>
+```
+```vue [After (0.12)]
+<LnxDropdown v-model:open="isOpen" is-block>
+  <template #trigger>
+    <LnxInput @focus="isOpen = true" />
+  </template>
+  <template #content>…</template>
+</LnxDropdown>
+```
+:::
+
 ## From 0.9 to 0.10
 
 ### `LnxButton` no longer submits forms by default
