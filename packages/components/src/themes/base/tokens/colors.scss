@@ -31,24 +31,42 @@
 	--lnx-color-gray-9: #333333;
 	--lnx-color-gray-10: #191919;
 
-	/** Backgrounds **/
-	--lnx-color-bg: var(--lnx-color-gray-9);
-	--lnx-color-text: var(--lnx-color-gray-2);
-	--lnx-color-text-muted: var(--lnx-color-gray-5); /* Placeholders and secondary content */
-	--lnx-color-surface: var(--lnx-color-gray-9); /* Floating panels: dropdowns, calendars, modals */
-	--lnx-color-border: var(--lnx-color-gray-5); /* Borders of controls and panels */
-	--lnx-color-divider: var(--lnx-color-gray-8); /* Separators inside panels */
+	/** Backgrounds: light by default, dark under .dark (see below) **/
+	--lnx-color-bg: var(--lnx-color-gray-1);
+	--lnx-color-text: var(--lnx-color-gray-8);
+	--lnx-color-text-muted: var(--lnx-color-gray-6); /* Placeholders and secondary content */
+	--lnx-color-surface: var(--lnx-color-gray-0); /* Floating panels: dropdowns, calendars, modals */
+	--lnx-color-surface-sunk: var(--lnx-color-gray-2); /* Wells and sunk cards */
+	--lnx-color-border: var(--lnx-color-gray-4); /* Borders of controls and panels */
+	--lnx-color-divider: var(--lnx-color-gray-2); /* Separators inside panels */
 	--lnx-color-gray-bg: #99999922;
 	--lnx-color-gray-bg-accent: #99999955;
 	--lnx-color-danger-bg: #F4949855;
 	--lnx-color-danger-bg-accent: #F4949888;
 }
 
-html:not(.dark) {
+/*
+ * Opt-in color schemes. Put .dark or .light on <html> for the whole app, or on any element for an island.
+ * Defaults stay on :root so a theme that only overrides tokens works without either class.
+ */
+.dark {
+	color-scheme: dark;
+	--lnx-color-bg: var(--lnx-color-gray-9);
+	--lnx-color-text: var(--lnx-color-gray-2);
+	--lnx-color-text-muted: var(--lnx-color-gray-5);
+	--lnx-color-surface: var(--lnx-color-gray-9);
+	--lnx-color-surface-sunk: var(--lnx-color-gray-10);
+	--lnx-color-border: var(--lnx-color-gray-5);
+	--lnx-color-divider: var(--lnx-color-gray-8);
+}
+
+.light {
+	color-scheme: light;
 	--lnx-color-bg: var(--lnx-color-gray-1);
 	--lnx-color-text: var(--lnx-color-gray-8);
 	--lnx-color-text-muted: var(--lnx-color-gray-6);
 	--lnx-color-surface: var(--lnx-color-gray-0);
+	--lnx-color-surface-sunk: var(--lnx-color-gray-2);
 	--lnx-color-border: var(--lnx-color-gray-4);
 	--lnx-color-divider: var(--lnx-color-gray-2);
 }
