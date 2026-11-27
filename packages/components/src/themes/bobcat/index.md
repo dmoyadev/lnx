@@ -5,7 +5,7 @@ import typography from './tokens/typography.scss?raw';
 
 # Bobcat theme
 
-A cold, light blue palette. It's the theme these docs use by default.
+A cold, light blue palette.
 
 ## Usage
 Set it in the `data-theme` attribute of your `html` tag:

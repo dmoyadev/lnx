@@ -7,7 +7,7 @@ defineProps<{ screenMenu?: boolean }>();
 
 onMounted(() => {
 	/* The `head` script in config.ts already applied the saved theme */
-	selectedTheme.value = Object.values(Themes).find(t => t.name === document.documentElement.dataset.theme) ?? Themes.BOBCAT;
+	selectedTheme.value = Object.values(Themes).find(t => t.name === document.documentElement.dataset.theme) ?? Themes.IBERIAN;
 });
 watch(selectedTheme, (newTheme) => {
 	document.documentElement.dataset.theme = newTheme.name;

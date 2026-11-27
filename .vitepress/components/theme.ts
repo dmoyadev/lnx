@@ -16,4 +16,4 @@ export const Themes = {
 export type Theme = typeof Themes[keyof typeof Themes];
 
 /* Shared, so the homepage can switch the theme and the nav switcher follows */
-export const selectedTheme = ref<Theme>(Themes.BOBCAT);
+export const selectedTheme = ref<Theme>(Themes.IBERIAN);

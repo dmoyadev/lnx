@@ -43,7 +43,7 @@ async function getDocFiles(docsPath: string, excludedFolders: string[] = []): Pr
 		});
 	}
 	walk(folderPath);
-	
+
 	return docs;
 }
 
@@ -91,7 +91,7 @@ export default defineConfig({
 
 	head: [
 		/* Set the theme before the first paint so pages don't flash unstyled; ThemeSwitcher keeps it in sync */
-		['script', {}, 'document.documentElement.dataset.theme = (() => { try { return localStorage.getItem(\'lnx-theme\'); } catch { return null; } })() || \'bobcat\';'],
+		['script', {}, 'document.documentElement.dataset.theme = (() => { try { return localStorage.getItem(\'lnx-theme\'); } catch { return null; } })() || \'iberian\';'],
 	],
 
 	themeConfig: {

@@ -34,7 +34,7 @@
    ```html [./index.html] {2}
    <!DOCTYPE html>
    <html lang=""> <!-- [!code --] -->
-   <html lang="" data-theme="bobcat"> <!-- [!code ++] -->
+   <html lang="" data-theme="iberian"> <!-- [!code ++] -->
      <head>
        <meta charset="UTF-8">
        <link rel="icon" href="/favicon.ico">

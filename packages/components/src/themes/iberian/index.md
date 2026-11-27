@@ -5,7 +5,7 @@ import typography from './tokens/typography.scss?raw';
 
 # Iberian theme
 
-A warm, orange palette.
+A warm, orange palette. It's the theme these docs use by default.
 
 ## Usage
 Set it in the `data-theme` attribute of your `html` tag:

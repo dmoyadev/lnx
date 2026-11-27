@@ -41,7 +41,7 @@ const docs = (slug: string) => `/components/${slug}/`;
 /* Hero: the species of the sighting is the theme switcher of the whole site */
 const species = computed({
 	get: () => selectedTheme.value.name,
-	set: name => selectedTheme.value = Object.values(Themes).find(t => t.name === name) ?? Themes.BOBCAT,
+	set: name => selectedTheme.value = Object.values(Themes).find(t => t.name === name) ?? Themes.IBERIAN,
 });
 const SPECIES = [
 	{
@@ -107,13 +107,13 @@ const COATS: { theme: Theme, name: string, latin: string, text: string }[] = [
 		theme: Themes.BOBCAT,
 		name: 'Bobcat',
 		latin: 'Lynx rufus',
-		text: 'A cold, light blue, like a snowy morning up north. The coat these docs wear by default.',
+		text: 'A cold, light blue, like a snowy morning up north.',
 	},
 	{
 		theme: Themes.IBERIAN,
 		name: 'Iberian',
 		latin: 'Lynx pardinus',
-		text: 'A warm orange, like the Mediterranean scrubland at sunset.',
+		text: 'A warm orange, like the Mediterranean scrubland at sunset. The coat these docs wear by default.',
 	},
 ];
 
