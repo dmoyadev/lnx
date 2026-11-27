@@ -1,6 +1,7 @@
 <script setup lang="ts" generic="T">
-import { computed, ref, useAttrs, useId, watchPostEffect } from 'vue';
+import { computed, ref, useAttrs, useId, useSlots, watchPostEffect } from 'vue';
 import { LnxIcon } from '../icon';
+import { LnxSpinner } from '../spinner';
 
 const props = defineProps<{
 	isLoading?: boolean; /* When loading, it is disabled and shows a spinner in the box */
@@ -22,7 +23,17 @@ const model = defineModel<boolean | T[]>();
 defineOptions({ inheritAttrs: false });
 
 const $attrs = useAttrs();
+const $slots = useSlots();
 const id = useId();
+const helperId = `${id}-helper`;
+const errorId = `${id}-error`;
+const showError = computed(() => !props.isLoading && props.hasError);
+// The consumer's own aria-describedby is kept, and the helper and error are added to it
+const describedBy = computed(() => [
+	$attrs['aria-describedby'],
+	$slots.helper ? helperId : undefined,
+	showError.value ? errorId : undefined,
+].filter(Boolean).join(' ') || undefined);
 const inputAttrs = computed(() => {
 	// eslint-disable-next-line @typescript-eslint/no-unused-vars
 	const { class: _class, style, ...rest } = $attrs;
@@ -53,12 +64,20 @@ watchPostEffect(() => {
 					type="checkbox"
 					:indeterminate
 					:disabled="isDisabled"
+					:aria-busy="isLoading || undefined"
+					:aria-invalid="hasError || undefined"
+					:aria-describedby="describedBy"
 				>
+				<LnxSpinner
+					v-if="isLoading"
+					class="check is-loading"
+					size="var(--lnx-checkbox-check-size)"
+				/>
 				<LnxIcon
+					v-else
 					class="check"
-					:class="{ 'is-loading': isLoading }"
-					:icon="isLoading ? 'line-md:loading-loop' : (indeterminate ? 'lucide:minus' : 'lucide:check')"
-					:size="12"
+					:icon="indeterminate ? 'lucide:minus' : 'lucide:check'"
+					size="var(--lnx-checkbox-check-size)"
 				/>
 			</span>
 			<span
@@ -71,13 +90,15 @@ watchPostEffect(() => {
 
 		<p
 			v-if="!!$slots.helper"
+			:id="helperId"
 			class="helper"
 		>
 			<slot name="helper" />
 		</p>
 
 		<p
-			v-if="!isLoading && hasError"
+			v-if="showError"
+			:id="errorId"
 			class="error"
 		>
 			<slot name="error">
@@ -91,6 +112,9 @@ watchPostEffect(() => {
 @use '../field';
 
 .lnx-checkbox {
+	--lnx-checkbox-size: calc(var(--lnx-control-height) * .64); /* 18px with the default control height */
+	--lnx-checkbox-check-size: calc(var(--lnx-checkbox-size) * .67);
+
 	display: flex;
 	flex-direction: column;
 	gap: var(--lnx-control-gap);
@@ -129,8 +153,8 @@ watchPostEffect(() => {
 	}
 
 	input {
-		width: 18px;
-		height: 18px;
+		width: var(--lnx-checkbox-size);
+		height: var(--lnx-checkbox-size);
 		margin: 0;
 		border: var(--lnx-control-border-width) solid var(--lnx-color-border);
 		border-radius: var(--lnx-radius-2);
@@ -155,8 +179,8 @@ watchPostEffect(() => {
 		position: absolute;
 		inset: 0;
 		margin: auto;
-		width: 12px;
-		height: 12px;
+		width: var(--lnx-checkbox-check-size);
+		height: var(--lnx-checkbox-check-size);
 		color: var(--lnx-color-primary-accent);
 		opacity: 0;
 		pointer-events: none;
