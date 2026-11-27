@@ -59,7 +59,8 @@ const Tabs: Record<string, Tab> = {
 	},
 } as const;
 
-const selectedTab = ref<typeof Tabs[keyof typeof Tabs]>(Tabs.props);
+/* Pages driven by a function, like confirm(), only have options */
+const selectedTab = ref<typeof Tabs[keyof typeof Tabs]>(Object.values(Tabs).find(tab => tab.show) ?? Tabs.props);
 
 const showEmittedNotification = ref(false);
 const debouncer = ref<NodeJS.Timeout>();

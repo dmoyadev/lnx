@@ -3,14 +3,23 @@ category: Overlays
 ---
 
 <script setup lang="ts">
-import { toast } from '.';
+import { toast, type ToastOptions } from '.';
 import { LnxButton } from '../button';
+import { useComponent } from './docs.js';
 
 let receipts = 3;
 
 function save() {
     receipts++;
     toast(`Receipt saved. You have ${receipts}`, { undo: () => { receipts--; } });
+}
+
+const { componentOptions, options, demoCode, reset } = useComponent();
+
+function tryToast(overrides: Record<string, unknown>) {
+    const { message, undo, ...rest } = { ...options.value, ...overrides };
+    // The toaster says it was undone by itself, so the showcase has nothing to restore
+    toast(message as string, { ...rest, undo: undo ? () => {} : undefined } as ToastOptions);
 }
 
 function fail() {
@@ -21,6 +30,17 @@ function fail() {
 # Toaster
 
 Short messages at the bottom of the page that tell the user an action is done, and let them undo it. `toast()` shows one from anywhere, also outside components.
+
+<DemoContainer
+    v-slot="{ variation, showcasedProp }"
+    v-model:options="componentOptions"
+    :demo-code="demoCode"
+    @reset="reset()"
+>
+    <LnxButton @click="tryToast(showcasedProp ? { [showcasedProp]: variation } : {})">
+        Show a toast
+    </LnxButton>
+</DemoContainer>
 
 ## When to use
 - To tell that something was done, when the page itself doesn't show it clearly: saved, copied, sent.

@@ -4,11 +4,43 @@ category: Elements
 
 <script setup lang="ts">
 import { LnxProgress } from '.';
+import { useComponent } from './docs.js';
+
+const {
+    componentProps,
+    props,
+    componentSlots,
+    componentCSSVars,
+    demoCode,
+    reset,
+} = useComponent();
 </script>
 
 # Progress
 
 A bar with how much of a task is done, like an upload or the steps of an onboarding.
+
+<DemoContainer
+    v-slot="{ variation, showcasedProp }"
+    v-model:props="componentProps"
+    v-model:slots="componentSlots"
+    v-model:css-vars="componentCSSVars"
+    :demo-code="demoCode"
+    @reset="reset()"
+>
+    <LnxProgress
+        v-bind="{ ...props, ...{ [showcasedProp]: variation } }"
+        style="width: 100%"
+    >
+        <template
+            v-for="[name, data] in Object.entries(componentSlots).filter(([, data]) => !!data.value)"
+            :key="name"
+            #[name]
+        >
+            <span v-html="data.value" />
+        </template>
+    </LnxProgress>
+</DemoContainer>
 
 ## When to use
 - For work that takes more than a couple of seconds. With a `value` when it's known, `indeterminate` when it isn't.
@@ -24,13 +56,4 @@ A bar with how much of a task is done, like an upload or the steps of an onboard
 </div>
 ```
 
-## Props
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `value` | `number` | — | How much is done, from 0 to `max`. Without it, the bar is indeterminate |
-| `max` | `number` | `100` | The value when it's complete |
-| `indeterminate` | `boolean` | `false` | A bar that moves without a value |
-| `variant` | `ButtonVariant` | `'primary'` | Color of the bar |
-| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Thickness of the bar |
-| `label` | `string` | — | What is in progress. Shown above the bar and read by screen readers |
-| `showValue` | `boolean` | `false` | Shows the percentage next to the label |
+<!--@api-->

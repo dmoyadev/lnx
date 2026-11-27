@@ -4,11 +4,30 @@ category: Elements
 
 <script setup lang="ts">
 import { LnxSpinner } from '.';
+import { useComponent } from './docs.js';
+
+const {
+    componentProps,
+    props,
+    componentCSSVars,
+    demoCode,
+    reset,
+} = useComponent();
 </script>
 
 # Spinner
 
 Shows that something is loading. Buttons, checkboxes and switches show it themselves with `is-loading`.
+
+<DemoContainer
+    v-slot="{ variation, showcasedProp }"
+    v-model:props="componentProps"
+    v-model:css-vars="componentCSSVars"
+    :demo-code="demoCode"
+    @reset="reset()"
+>
+    <LnxSpinner v-bind="{ ...props, ...{ [showcasedProp]: variation } }" />
+</DemoContainer>
 
 ## Examples
 
@@ -22,9 +41,4 @@ Shows that something is loading. Buttons, checkboxes and switches show it themse
 </div>
 ```
 
-## Props
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `size` | `'sm' \| 'md' \| 'lg' \| number \| string` | `'1em'` | Size. By default, as big as the text |
-| `variant` | `ButtonVariant` | — | Color. By default, the color of the text |
-| `label` | `string` | `loading` text of `createLnx` | Read out by screen readers. An empty string hides it from them, for a spinner next to text that already says it |
+<!--@api-->

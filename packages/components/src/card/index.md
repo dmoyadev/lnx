@@ -5,11 +5,43 @@ category: Elements
 <script setup lang="ts">
 import { LnxCard } from '.';
 import { LnxButton } from '../button';
+import { useComponent } from './docs.js';
+
+const {
+    componentProps,
+    props,
+    componentSlots,
+    componentCSSVars,
+    demoCode,
+    reset,
+} = useComponent();
 </script>
 
 # Card
 
 A surface that groups related content, with an optional header and footer. It's also exported as `LnxBox`.
+
+<DemoContainer
+    v-slot="{ variation, showcasedProp }"
+    v-model:props="componentProps"
+    v-model:slots="componentSlots"
+    v-model:css-vars="componentCSSVars"
+    :demo-code="demoCode"
+    @reset="reset()"
+>
+    <LnxCard
+        v-bind="{ ...props, ...{ [showcasedProp]: variation } }"
+        style="width: 100%; max-width: 360px"
+    >
+        <template
+            v-for="[name, data] in Object.entries(componentSlots).filter(([, data]) => !!data.value)"
+            :key="name"
+            #[name]
+        >
+            <span v-html="data.value" />
+        </template>
+    </LnxCard>
+</DemoContainer>
 
 ## When to use
 - To group the content of one thing, like a summary, a setting section or an item in a grid.
@@ -52,13 +84,4 @@ Reacts to hover and focus. Without `as="a"` or `as="button"`, it's reached with 
 </LnxCard>
 ```
 
-## Props
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `surface` | `'flat' \| 'elevated' \| 'glass' \| 'sunk'` | `'flat'` | Look of the surface |
-| `padding` | `'none' \| 'sm' \| 'md' \| 'lg'` | `'md'` | Space inside. Fine-tune it with `--lnx-card-padding` |
-| `radius` | `'none' \| 'sm' \| 'md' \| 'lg'` | `'md'` | Roundness of the corners. Fine-tune it with `--lnx-card-radius` |
-| `interactive` | `boolean` | `false` | Reacts to hover and focus, for a card clicked as a whole |
-| `as` | `string` | `'div'` | The HTML tag, like `'article'`, `'a'` or `'button'` |
-
-Slots: `default`, `header` (instead of the title and subtitle), `title`, `subtitle` and `footer`.
+<!--@api-->

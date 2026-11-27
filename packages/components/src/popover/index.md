@@ -7,13 +7,43 @@ import { ref } from 'vue';
 import { LnxPopover } from '.';
 import { LnxButton } from '../button';
 import { LnxInput } from '../input';
+import { useComponent } from './docs.js';
 
 const isOpen = ref(false);
+
+const {
+    componentProps,
+    props,
+    componentSlots,
+    componentEvents,
+    demoCode,
+    reset,
+} = useComponent();
 </script>
 
 # Popover
 
 Interactive content next to the element that opens it, like a small form or details. It's shown above everything, also inside a [Modal](/components/modal/).
+
+<DemoContainer
+    v-slot="{ addEmit, variation, showcasedProp }"
+    v-model:props="componentProps"
+    v-model:slots="componentSlots"
+    v-model:events="componentEvents"
+    :demo-code="demoCode"
+    @reset="reset()"
+>
+    <LnxPopover
+        v-bind="{ ...props, ...{ [showcasedProp]: variation } }"
+        :open="componentProps['v-model:open'].value"
+        @update:open="componentProps['v-model:open'].value = $event; addEmit('update:open', $event)"
+    >
+        <template #trigger="{ attrs }">
+            <LnxButton mode="outline" v-bind="attrs">Details</LnxButton>
+        </template>
+        <p style="margin: 0" v-html="componentSlots.default.value" />
+    </LnxPopover>
+</DemoContainer>
 
 ## When to use
 - For content people interact with, like a quick edit or filters.
@@ -50,14 +80,4 @@ With `trigger="manual"`, only `v-model:open` opens and closes it.
 </LnxPopover>
 ```
 
-## Props
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `v-model:open` | `boolean` | `false` | Whether it's shown |
-| `trigger` | `'click' \| 'manual'` | `'click'` | Opened by clicking the trigger, or only with `v-model:open` |
-| `placement` | `DropdownPlacement` | `'bottom-start'` | Where it goes from the trigger. It flips when it doesn't fit |
-| `width` | `DropdownWidth` | `'content'` | As wide as its content, as the trigger, or at least as the trigger |
-| `offsetY` | `number` | `6` | Space between the trigger and the popover |
-| `label` | `string` | — | What screen readers call it, when it has no heading |
-
-Slots: `trigger` and `default`, both with `isOpen`, `open`, `close` and `toggle`; `trigger` also gets `attrs`.
+<!--@api-->

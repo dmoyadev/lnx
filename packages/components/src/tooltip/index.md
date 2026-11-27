@@ -6,11 +6,38 @@ category: Overlays
 import { LnxTooltip } from '.';
 import { LnxButton } from '../button';
 import { LnxIcon } from '../icon';
+import { useComponent } from './docs.js';
+
+const {
+    componentProps,
+    props,
+    componentSlots,
+    demoCode,
+    reset,
+} = useComponent();
 </script>
 
 # Tooltip
 
-A short hint about an element, shown when the pointer rests on it or it gets the keyboard focus. Screen readers read it as the description of the element.
+A short hint about an element, shown when the pointer rests on it or it gets the keyboard focus. Screen readers read it as the description of the element, and Escape hides it.
+
+<DemoContainer
+    v-slot="{ variation, showcasedProp }"
+    v-model:props="componentProps"
+    v-model:slots="componentSlots"
+    :demo-code="demoCode"
+    @reset="reset()"
+>
+    <LnxTooltip v-bind="{ ...props, ...{ [showcasedProp]: variation } }">
+        <LnxButton mode="outline">Hover or focus me</LnxButton>
+        <template
+            v-if="componentSlots.content.value"
+            #content
+        >
+            <span v-html="componentSlots.content.value" />
+        </template>
+    </LnxTooltip>
+</DemoContainer>
 
 ## When to use
 - To name an icon button, or to show the shortcut of an action.
@@ -33,14 +60,4 @@ A short hint about an element, shown when the pointer rests on it or it gets the
 </div>
 ```
 
-## Props
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `text` | `string` | `''` | What the tooltip says |
-| `placement` | `DropdownPlacement` | `'top'` | Where it goes from the element. It flips when it doesn't fit |
-| `openDelay` | `number` | `400` | Milliseconds the pointer must rest before it shows. Keyboard focus shows it at once |
-| `closeDelay` | `number` | `100` | Milliseconds before it hides |
-| `shortcut` | `string` | — | A keyboard shortcut shown after the text, like `'mod+k'` |
-| `disabled` | `boolean` | `false` | Never shows |
-
-Slots: `default` (the element, which should be focusable) and `content` (instead of `text`). Escape hides it.
+<!--@api-->

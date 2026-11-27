@@ -4,11 +4,40 @@ category: Elements
 
 <script setup lang="ts">
 import { LnxAvatar } from '.';
+import { useComponent } from './docs.js';
+
+const {
+    componentProps,
+    props,
+    componentSlots,
+    componentCSSVars,
+    demoCode,
+    reset,
+} = useComponent();
 </script>
 
 # Avatar
 
 The picture of a person or an organization, with their initials when there is no picture or it fails to load.
+
+<DemoContainer
+    v-slot="{ variation, showcasedProp }"
+    v-model:props="componentProps"
+    v-model:slots="componentSlots"
+    v-model:css-vars="componentCSSVars"
+    :demo-code="demoCode"
+    @reset="reset()"
+>
+    <LnxAvatar v-bind="{ ...props, ...{ [showcasedProp]: variation } }">
+        <template
+            v-for="[name, data] in Object.entries(componentSlots).filter(([, data]) => !!data.value)"
+            :key="name"
+            #[name]
+        >
+            <span v-html="data.value" />
+        </template>
+    </LnxAvatar>
+</DemoContainer>
 
 ## Examples
 
@@ -16,7 +45,7 @@ The picture of a person or an organization, with their initials when there is no
 
 ```vue example
 <div style="display: flex; align-items: center; gap: 12px">
-  <LnxAvatar src="https://i.pravatar.cc/80?img=5" name="Ana López" status="online" />
+  <LnxAvatar src="https://i.pravatar.cc/80?img=5" name="Daniel Moya" status="online" />
   <LnxAvatar name="Marc Puig" status="busy" />
   <LnxAvatar src="/broken.png" name="Laia Vidal" status="away" />
   <LnxAvatar name="Acme Inc" shape="rounded" status="offline" />
@@ -28,21 +57,11 @@ The picture of a person or an organization, with their initials when there is no
 
 ```vue example
 <div style="display: flex; align-items: center; gap: 12px">
-  <LnxAvatar name="Ana López" size="sm" />
-  <LnxAvatar name="Ana López" />
-  <LnxAvatar name="Ana López" size="lg" />
-  <LnxAvatar name="Ana López" :size="64" />
+  <LnxAvatar name="Daniel Moya" size="sm" />
+  <LnxAvatar name="Daniel Moya" />
+  <LnxAvatar name="Daniel Moya" size="lg" />
+  <LnxAvatar name="Daniel Moya" :size="64" />
 </div>
 ```
 
-## Props
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `src` | `string` | — | URL of the picture |
-| `name` | `string` | — | Whose avatar it is. Its initials are the fallback, and screen readers read it |
-| `alt` | `string` | — | What screen readers read, instead of the name |
-| `size` | `'sm' \| 'md' \| 'lg' \| number \| string` | `'md'` | Size |
-| `shape` | `'circle' \| 'rounded'` | `'circle'` | A circle, or a square with rounded corners |
-| `status` | `'online' \| 'offline' \| 'busy' \| 'away'` | — | A dot in the corner |
-
-Slots: `default` (the fallback instead of the initials, like an icon).
+<!--@api-->

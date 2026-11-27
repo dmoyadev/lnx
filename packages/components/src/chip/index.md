@@ -6,14 +6,50 @@ category: Forms
 import { ref } from 'vue';
 import { LnxChip } from '.';
 import { LnxAvatar } from '../avatar';
+import { useComponent } from './docs.js';
 
 const filters = ref({ open: true, mine: false, urgent: false });
-const people = ref(['Ana López', 'Marc Puig', 'Laia Vidal']);
+const people = ref(['Daniel Moya', 'Marc Puig', 'Laia Vidal']);
+
+const {
+    componentProps,
+    props,
+    componentSlots,
+    componentEvents,
+    componentCSSVars,
+    demoCode,
+    reset,
+} = useComponent();
 </script>
 
 # Chip
 
 A compact value that can be selected, like a filter, or removed, like a tag or a recipient.
+
+<DemoContainer
+    v-slot="{ addEmit, variation, showcasedProp }"
+    v-model:props="componentProps"
+    v-model:slots="componentSlots"
+    v-model:events="componentEvents"
+    v-model:css-vars="componentCSSVars"
+    :demo-code="demoCode"
+    @reset="reset()"
+>
+    <LnxChip
+        v-bind="{ ...props, ...{ [showcasedProp]: variation } }"
+        :selected="showcasedProp === 'v-model:selected' ? variation : componentProps['v-model:selected'].value"
+        @update:selected="componentProps['v-model:selected'].value = $event; addEmit('update:selected', $event)"
+        @remove="addEmit('remove')"
+    >
+        <template
+            v-for="[name, data] in Object.entries(componentSlots).filter(([, data]) => !!data.value)"
+            :key="name"
+            #[name]
+        >
+            <span v-html="data.value" />
+        </template>
+    </LnxChip>
+</DemoContainer>
 
 ## When to use
 - For filters that toggle on and off, or values added to a field, like tags or recipients.
@@ -49,12 +85,4 @@ Binding `v-model:selected` turns the chip into a toggle button, read out as pres
 </div>
 ```
 
-## Props
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `v-model:selected` | `boolean` | — | Whether it's selected. When bound, the chip is a toggle button |
-| `removable` | `boolean` | `false` | Shows an × that emits `remove` |
-| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Size |
-| `disabled` | `boolean` | `false` | Can't be selected nor removed |
-
-Slots: `default` (the text), `icon` and `avatar` (before the text). Events: `remove`.
+<!--@api-->

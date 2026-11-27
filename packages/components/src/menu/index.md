@@ -6,6 +6,7 @@ category: Overlays
 import { ref } from 'vue';
 import { LnxMenu, type MenuItem } from '.';
 import { LnxButton } from '../button';
+import { useComponent } from './docs.js';
 
 const last = ref('');
 const items: (MenuItem & { id?: string })[] = [
@@ -17,11 +18,39 @@ const items: (MenuItem & { id?: string })[] = [
 	{ type: 'divider' },
 	{ id: 'delete', label: 'Delete', icon: 'lucide:trash-2', danger: true },
 ];
+
+const {
+    componentProps,
+    props,
+    componentSlots,
+    componentEvents,
+    demoCode,
+    reset,
+} = useComponent();
 </script>
 
 # Menu
 
 A list of actions that opens from a button, like the "More" menu of a row.
+
+<DemoContainer
+    v-slot="{ addEmit, variation, showcasedProp }"
+    v-model:props="componentProps"
+    v-model:slots="componentSlots"
+    v-model:events="componentEvents"
+    :demo-code="demoCode"
+    @reset="reset()"
+>
+    <LnxMenu
+        v-bind="{ ...props, ...{ [showcasedProp]: variation } }"
+        @update:open="addEmit('update:open', $event)"
+        @select="addEmit('select', $event)"
+    >
+        <template #trigger="{ attrs }">
+            <LnxButton mode="outline" v-bind="attrs">More</LnxButton>
+        </template>
+    </LnxMenu>
+</DemoContainer>
 
 ## When to use
 - For actions on something, especially when they don't fit as buttons.
@@ -41,16 +70,9 @@ Arrow keys move between items, Home and End go to the first and last, Enter or S
 </div>
 ```
 
-## Props
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `items` | `MenuItem[]` | — | Actions, dividers and headers |
-| `v-model:open` | `boolean` | `false` | Whether it's shown |
-| `placement` | `DropdownPlacement` | `'bottom-start'` | Where it goes from the trigger. It flips when it doesn't fit |
-| `width` | `number \| string` | — | Width in px or any CSS length. By default, as wide as its items |
-| `closeOnSelect` | `boolean` | `true` | Closes after an item is selected |
+<!--@api-->
 
-Slots: `trigger` (with `isOpen`, `open`, `close`, `toggle` and `attrs`) and `item` (with `item`, instead of its icon, labels and shortcut). Events: `select(item)`.
+## Types
 
 ### MenuItem
 <<< ./types.ts#MenuItem

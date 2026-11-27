@@ -185,6 +185,17 @@ export function getDemoCode(params: DemoCodeParams) {
 	return code;
 }
 
+/* For what is shown by calling a function instead of rendering a component, like `confirm()` or `toast()`. `options` are already written as code */
+export function getCallDemoCode(fn: string, args: string[], options: Record<string, string>) {
+	const lines = Object.entries(options).map(([name, value]) => `${TAB}${getColoredText(name, 'prop')}: ${getColoredText(value, 'value')},`);
+	const allArgs = [
+		...args.map(arg => getColoredText(arg, 'value')),
+		...(lines.length ? [`{${NEWLINE}${lines.join(NEWLINE)}${NEWLINE}}`] : []),
+	];
+
+	return `${getColoredText(fn, 'tag')}(${allArgs.join(', ')});`;
+}
+
 interface ResetComponentParams {
 	props?: Record<string, ComponentProp>;
 	options?: Record<string, ComponentProp>;

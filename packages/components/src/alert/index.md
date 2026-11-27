@@ -6,13 +6,50 @@ category: Elements
 import { ref } from 'vue';
 import { LnxAlert } from '.';
 import { LnxButton } from '../button';
+import { useComponent } from './docs.js';
 
 const isOpen = ref(true);
+
+const {
+    componentProps,
+    props,
+    componentSlots,
+    componentEvents,
+    componentCSSVars,
+    demoCode,
+    reset,
+} = useComponent();
 </script>
 
 # Alert
 
 A message inside the page about something people should know, like an error loading data or a change that needs attention.
+
+<DemoContainer
+    v-slot="{ addEmit, variation, showcasedProp }"
+    v-model:props="componentProps"
+    v-model:slots="componentSlots"
+    v-model:events="componentEvents"
+    v-model:css-vars="componentCSSVars"
+    :demo-code="demoCode"
+    @reset="reset()"
+>
+    <LnxAlert
+        v-bind="{ ...props, ...{ [showcasedProp]: variation } }"
+        :open="componentProps['v-model:open'].value"
+        style="width: 100%"
+        @close="addEmit('close')"
+        @update:open="componentProps['v-model:open'].value = $event; addEmit('update:open', $event)"
+    >
+        <template
+            v-for="[name, data] in Object.entries(componentSlots).filter(([, data]) => !!data.value)"
+            :key="name"
+            #[name]
+        >
+            <span v-html="data.value" />
+        </template>
+    </LnxAlert>
+</DemoContainer>
 
 ## When to use
 - For a message that stays on the page while it applies, like a sync error or a trial about to end.
@@ -46,12 +83,4 @@ Danger and warning alerts are read out at once by screen readers; the others pol
 </div>
 ```
 
-## Props
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `variant` | `'info' \| 'success' \| 'warning' \| 'danger' \| 'neutral'` | `'info'` | Color and icon |
-| `title` | `string` | — | A bold line above the message |
-| `closable` | `boolean` | `false` | Shows a close button |
-| `v-model:open` | `boolean` | `true` | Whether it's shown |
-
-Slots: `default` (the message), `title`, `icon` and `action`. Events: `close`.
+<!--@api-->

@@ -4,11 +4,44 @@ category: Elements
 
 <script setup lang="ts">
 import { LnxDivider } from '.';
+import { useComponent } from './docs.js';
+
+const {
+    componentProps,
+    props,
+    componentSlots,
+    componentCSSVars,
+    demoCode,
+    reset,
+} = useComponent();
 </script>
 
 # Divider
 
 A line between groups of content, across or between elements in a row.
+
+<DemoContainer
+    v-slot="{ variation, showcasedProp }"
+    v-model:props="componentProps"
+    v-model:slots="componentSlots"
+    v-model:css-vars="componentCSSVars"
+    :demo-code="demoCode"
+    @reset="reset()"
+>
+    <div :style="(showcasedProp === 'orientation' ? variation : props.orientation) === 'vertical' ? 'display: flex; align-items: center; height: 5em' : 'width: 100%'">
+        <span>Edit</span>
+        <LnxDivider v-bind="{ ...props, ...{ [showcasedProp]: variation } }">
+            <template
+                v-for="[name, data] in Object.entries(componentSlots).filter(([, data]) => !!data.value)"
+                :key="name"
+                #[name]
+            >
+                <span v-html="data.value" />
+            </template>
+        </LnxDivider>
+        <span>Share</span>
+    </div>
+</DemoContainer>
 
 ## Examples
 
@@ -35,10 +68,4 @@ A line between groups of content, across or between elements in a row.
 </div>
 ```
 
-## Props
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | A line across, or one between elements in a row |
-| `subtle` | `boolean` | `false` | A fainter line |
-
-Slots: `default` (a label in the middle, like "or"). The space around it is `--lnx-divider-spacing`.
+<!--@api-->

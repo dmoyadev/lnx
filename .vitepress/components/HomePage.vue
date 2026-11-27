@@ -241,14 +241,6 @@ const DETAILS = [
 
 			<div class="container hero-grid">
 				<div class="hero-text">
-					<LnxBadge
-						variant="primary"
-						mode="soft"
-						dot
-					>
-						{{ componentCount }} components for Vue 3
-					</LnxBadge>
-
 					<h1>
 						<em>Sharp-eyed</em> components for Vue
 					</h1>
@@ -635,7 +627,7 @@ const DETAILS = [
 					<div class="demo is-column">
 						<div class="row">
 							<LnxAvatar
-								name="Ana López"
+								name="Daniel Moya"
 								status="online"
 							/>
 							<LnxAvatar

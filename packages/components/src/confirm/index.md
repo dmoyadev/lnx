@@ -4,8 +4,9 @@ category: Overlays
 
 <script setup lang="ts">
 import { ref } from 'vue';
-import { useConfirm } from '.';
+import { useConfirm, type ConfirmOptions } from '.';
 import { LnxButton } from '../button';
+import { useComponent } from './docs.js';
 
 const confirm = useConfirm();
 const answer = ref('');
@@ -20,6 +21,13 @@ async function deleteMinutes() {
     answer.value = confirmed ? 'Deleted' : 'Kept';
 }
 
+const { componentOptions, options, demoCode, reset } = useComponent();
+const showcaseAnswer = ref('');
+
+async function tryConfirm(overrides: Partial<ConfirmOptions>) {
+    showcaseAnswer.value = await confirm({ ...options.value, ...overrides } as ConfirmOptions) ? 'Confirmed' : 'Cancelled';
+}
+
 async function publish() {
     answer.value = await confirm('Publish the minutes for all the members?') ? 'Published' : 'Not published';
 }
@@ -28,6 +36,21 @@ async function publish() {
 # Confirm
 
 Asks the user to confirm an action in a dialog, and waits for the answer. A themed replacement for `window.confirm`, with a title, a message and your own buttons.
+
+<DemoContainer
+    v-slot="{ variation, showcasedProp }"
+    v-model:options="componentOptions"
+    :demo-code="demoCode"
+    @reset="reset()"
+>
+    <LnxButton
+        :variant="showcasedProp === 'variant' ? variation : options.variant"
+        @click="tryConfirm(showcasedProp ? { [showcasedProp]: variation } : {})"
+    >
+        Ask
+    </LnxButton>
+    <span>{{ showcaseAnswer }}</span>
+</DemoContainer>
 
 ## When to use
 - Before an action that can't be undone, like deleting.

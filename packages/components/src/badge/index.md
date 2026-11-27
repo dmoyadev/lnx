@@ -4,11 +4,40 @@ category: Elements
 
 <script setup lang="ts">
 import { LnxBadge } from '.';
+import { useComponent } from './docs.js';
+
+const {
+    componentProps,
+    props,
+    componentSlots,
+    componentCSSVars,
+    demoCode,
+    reset,
+} = useComponent();
 </script>
 
 # Badge
 
 A short label with a status or a count, like "New", "Paid" or "3".
+
+<DemoContainer
+    v-slot="{ variation, showcasedProp }"
+    v-model:props="componentProps"
+    v-model:slots="componentSlots"
+    v-model:css-vars="componentCSSVars"
+    :demo-code="demoCode"
+    @reset="reset()"
+>
+    <LnxBadge v-bind="{ ...props, ...{ [showcasedProp]: variation } }">
+        <template
+            v-for="[name, data] in Object.entries(componentSlots).filter(([, data]) => !!data.value)"
+            :key="name"
+            #[name]
+        >
+            <span v-html="data.value" />
+        </template>
+    </LnxBadge>
+</DemoContainer>
 
 ## When to use
 - For a status or a count next to a title, in a table cell or on a tab.
@@ -41,12 +70,4 @@ Without text, `dot` shows only the dot, like a status. Give it an `aria-label` s
 </div>
 ```
 
-## Props
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `variant` | `ButtonVariant` | `'grayscale'` | Color of the badge |
-| `mode` | `'soft' \| 'solid' \| 'outline'` | `'soft'` | A tinted background, a filled one, or only a border |
-| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Size |
-| `dot` | `boolean` | `false` | A dot before the text, or only the dot when there is no text |
-
-Slots: `default` (the text) and `icon` (an icon before it).
+<!--@api-->
