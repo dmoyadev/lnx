@@ -16,6 +16,7 @@ export type ButtonVariant = ValueOf<typeof BUTTON_VARIANTS>;
 export const BUTTON_MODES = {
 	SOLID: 'solid',
 	OUTLINE: 'outline',
+	SOFT: 'soft', // A tinted background in the color of the variant, between solid and outline
 	CLEAR: 'clear',
 	LINK: 'link',
 } as const;
