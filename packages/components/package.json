@@ -10,6 +10,19 @@
 	"type": "module",
 	"main": "./dist/lnxjs-components.js",
 	"types": "./dist/types/index.d.ts",
+	"exports": {
+		".": {
+			"types": "./dist/types/index.d.ts",
+			"import": "./dist/lnxjs-components.js"
+		},
+		"./nuxt": {
+			"types": "./dist/types/nuxt.d.ts",
+			"import": "./dist/nuxt.js"
+		},
+		"./dist/*": "./dist/*",
+		"./src": "./src/index.ts",
+		"./package.json": "./package.json"
+	},
 	"files": [
 		"dist"
 	],

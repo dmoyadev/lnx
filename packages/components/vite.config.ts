@@ -38,8 +38,12 @@ export default defineConfig({
 		},
 
 		lib: {
-			entry: { 'base': './src/index.ts', 'fonts': './src/themes/fonts.scss' },
-			fileName: 'lnxjs-components',
+			entry: {
+				'base': './src/index.ts',
+				'fonts': './src/themes/fonts.scss',
+				'nuxt': './src/nuxt.ts',
+			},
+			fileName: (_, entryName) => (entryName === 'base' ? 'lnxjs-components.js' : `${entryName}.js`),
 			formats: ['es'],
 		},
 	},
