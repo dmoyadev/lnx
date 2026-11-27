@@ -118,9 +118,10 @@ textarea:-webkit-autofill:focus,
 select:-webkit-autofill,
 select:-webkit-autofill:hover,
 select:-webkit-autofill:focus {
-	border: 1px solid var(--lnx-color-gray-0);
-	-webkit-text-fill-color: var(--lnx-color-gray-0);
-	-webkit-box-shadow: 0 0 0 1000px var(--lnx-color-primary-light) inset;
+	border-color: var(--lnx-color-border);
+	-webkit-text-fill-color: var(--lnx-color-text);
+	caret-color: var(--lnx-color-text);
+	-webkit-box-shadow: 0 0 0 1000px var(--lnx-color-bg) inset;
 	transition: background-color 5000s ease-in-out 0s;
 }
 
