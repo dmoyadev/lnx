@@ -932,7 +932,7 @@ h2 {
 	flex-direction: column;
 	align-items: center;
 	gap: 16px;
-	padding-top: 72px;
+	padding-top: 96px;
 }
 
 .sighting {
@@ -947,7 +947,7 @@ h2 {
 	right: 28px;
 	bottom: calc(100% - 16px);
 	z-index: 1;
-	width: 160px;
+	width: 180px;
 }
 
 .sighting-card {
