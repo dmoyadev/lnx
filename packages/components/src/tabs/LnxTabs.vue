@@ -275,7 +275,7 @@ const hasPanel = computed(() => !!selected.value && !!slots[String(selected.valu
 	left: 0;
 	bottom: 0;
 	height: 2px;
-	background: var(--lnx-color-primary);
+	background: var(--lnx-color-primary-text);
 	pointer-events: none;
 	transition: translate .25s ease, width .25s ease;
 }
@@ -306,7 +306,7 @@ const hasPanel = computed(() => !!selected.value && !!slots[String(selected.valu
 		border-radius: var(--lnx-radius-5);
 
 		&[aria-selected="true"] {
-			color: var(--lnx-color-primary-accent);
+			color: var(--lnx-color-surface);
 		}
 	}
 

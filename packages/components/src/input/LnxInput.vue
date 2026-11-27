@@ -36,6 +36,7 @@ const $slots = useSlots();
 const config = useLnxConfig();
 const fallbackId = useId();
 const inputId = computed(() => ($attrs.id as string | undefined) || fallbackId);
+const labelId = useId();
 const helperId = useId();
 const errorId = useId();
 const inputAttrs = computed(() => {
@@ -76,6 +77,7 @@ const showPassword = ref(false);
 			<!-- Label -->
 			<span
 				v-if="!!$slots.default"
+				:id="labelId"
 				class="label"
 			>
 				<!-- @slot Label of the input -->
@@ -105,6 +107,7 @@ const showPassword = ref(false);
 					:disabled="isDisabled"
 					:aria-invalid="hasError || undefined"
 					:aria-describedby="describedBy"
+					:aria-labelledby="$slots.default ? labelId : undefined"
 					@input="modelValue = ($event.target as HTMLInputElement).value"
 				>
 
@@ -168,6 +171,8 @@ const showPassword = ref(false);
 							:disabled="isDisabled || isLoading"
 							type="button"
 							class="btn-icon"
+							:aria-label="config.texts.showPassword"
+							:aria-pressed="showPassword"
 							@click="showPassword = !showPassword"
 						>
 							<LnxIcon :icon="showPassword ? 'mdi:eye-off' : 'mdi:eye'" />

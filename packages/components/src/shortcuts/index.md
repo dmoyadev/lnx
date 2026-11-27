@@ -58,7 +58,7 @@ useShortcut('mod+enter', () => save(), { description: 'Save' });
 In a text field, single keys are text: only shortcuts with `mod` and `escape` apply. Write in the field and press ⌘↵ or Ctrl+↵.
 
 ```vue example
-<LnxInput v-model="text" placeholder="Write and save with mod+enter" />
+<LnxInput v-model="text" aria-label="Text" placeholder="Write and save with mod+enter" />
 ```
 
 ### Which one wins

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, provide, useTemplateRef } from 'vue';
+import { computed, nextTick, provide, useTemplateRef, watch } from 'vue';
 import {
 	CalendarViewType,
 	CALENDAR_VIEW_TYPES,
@@ -55,6 +55,7 @@ provide('isRange', computed(() => props.isRange));
 provide('modelValue', computed(() => modelValue));
 provide('start', computed(() => start));
 provide('end', computed(() => end));
+provide('monthsNames', monthsNames);
 
 const {
 	currentYear,
@@ -124,6 +125,22 @@ function setRangeSelection(date: Date) {
 }
 
 const $view = useTemplateRef<typeof DatePickerViewMonth>('$view');
+
+// Moves the focus to the selected item, else today, else the first one that can be picked
+const $root = useTemplateRef<HTMLElement>('$root');
+function focus() {
+	const buttons = '.date-picker-item > button:not(:disabled)';
+	($root.value?.querySelector<HTMLElement>(`${buttons}[aria-pressed="true"], ${buttons}[aria-current="date"]`)
+		?? $root.value?.querySelector<HTMLElement>(buttons))?.focus();
+}
+defineExpose({ focus });
+
+// Switching the view removes the button that had the focus, so it goes to the new view instead of the page
+watch(calendarViewType, async () => {
+	if(!$root.value?.contains(document.activeElement)) { return; }
+	await nextTick();
+	if(!$root.value?.contains(document.activeElement)) { focus(); }
+});
 function selectDay(day: Day) {
 	if(props.calendarType !== CALENDAR_VIEW_TYPES.DAY) { return; }
 	if(day.isDisabled) { return; }
@@ -198,6 +215,7 @@ function selectYear(year: Year) {
 <template>
 	<div
 		:id="_componentUID"
+		ref="$root"
 		class="date-picker-window"
 	>
 		<div

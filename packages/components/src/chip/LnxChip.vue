@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, useId } from 'vue';
 import { LnxIcon } from '../icon';
 import { useLnxConfig } from '../config';
 import type { ControlSize } from '../helpers';
 
 const config = useLnxConfig();
+const labelId = useId();
 
 const props = withDefaults(defineProps<{
 	removable?: boolean; /* Shows an × that emits `remove`. Backspace and Delete on a toggle chip do the same */
@@ -60,7 +61,10 @@ function onKeydown(event: KeyboardEvent) {
 				class="avatar"
 			><slot name="avatar" /></span>
 			<slot name="icon" />
-			<span class="label"><slot /></span>
+			<span
+				:id="labelId"
+				class="label"
+			><slot /></span>
 		</component>
 		<button
 			v-if="removable"
@@ -68,6 +72,7 @@ function onKeydown(event: KeyboardEvent) {
 			class="remove"
 			:disabled
 			:aria-label="config.texts.remove"
+			:aria-describedby="labelId"
 			@click="remove()"
 		>
 			<LnxIcon
@@ -93,7 +98,7 @@ function onKeydown(event: KeyboardEvent) {
 	transition: background .15s, border-color .15s, color .15s;
 
 	&.is-selected {
-		border-color: var(--lnx-color-primary);
+		border-color: var(--lnx-color-primary-text);
 		background: color-mix(in srgb, var(--lnx-color-primary) 14%, transparent);
 	}
 
@@ -132,7 +137,7 @@ function onKeydown(event: KeyboardEvent) {
 	}
 
 	&:focus-visible {
-		outline: 2px solid var(--lnx-color-primary);
+		outline: 2px solid var(--lnx-color-focus);
 		outline-offset: 1px;
 	}
 

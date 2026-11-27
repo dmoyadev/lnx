@@ -86,7 +86,7 @@ The default slot is the label. Use the `helper` slot for a hint below the field.
 
 ```vue example
 <div class="lnx-size-small" style="display: flex; gap: 8px; align-items: end">
-  <LnxInput placeholder="Search" />
+  <LnxInput aria-label="Search" placeholder="Search" />
   <LnxButton>Filter</LnxButton>
 </div>
 ```

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { shortcutKeys } from './shortcuts';
+import { isMac, shortcutKeys } from './shortcuts';
 
 const props = withDefaults(defineProps<{
 	combo?: string; /* Keys joined with '+', and a space for sequences: 'mod+enter', 'n', 'g i'. mod is ⌘ on Mac and Ctrl elsewhere */
@@ -15,6 +15,8 @@ defineSlots<{
 }>();
 
 const keys = computed(() => shortcutKeys(props.combo));
+/* What screen readers say instead of the symbols, like 'Command+z' */
+const spoken = computed(() => props.combo.replace(/\bmod\b/gi, isMac ? 'Command' : 'Ctrl'));
 </script>
 
 <template>
@@ -22,12 +24,16 @@ const keys = computed(() => shortcutKeys(props.combo));
 	<span
 		class="lnx-kbd"
 		:class="`is-${size}`"
-		aria-hidden="true"
 	>
 		<kbd v-if="$slots.default"><slot /></kbd>
+		<span
+			v-if="combo"
+			class="sr-only"
+		>{{ spoken }}</span>
 		<kbd
 			v-for="(key, index) in keys"
 			:key="index"
+			aria-hidden="true"
 		>{{ key }}</kbd>
 	</span>
 </template>

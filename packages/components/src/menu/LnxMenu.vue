@@ -31,7 +31,6 @@ defineSlots<{
 
 const id = useId();
 const $menu = useTemplateRef<HTMLElement>('$menu');
-const $trigger = useTemplateRef<HTMLElement>('$trigger');
 const cssWidth = computed(() => (typeof props.width === 'number' ? `${props.width}px` : props.width));
 const isAction = (item: I) => !item.type || item.type === 'item';
 
@@ -55,7 +54,8 @@ watch(open, async (isOpen) => {
 	focusFirst.value = 'first';
 });
 
-function onMenuKeydown(event: KeyboardEvent, close: () => void) {
+/* Tab leaves the menu as in native menus, which the dropdown does, giving the focus back to the trigger first */
+function onMenuKeydown(event: KeyboardEvent) {
 	const moves: Record<string, 'first' | 'last' | 1 | -1> = {
 		ArrowDown: 1,
 		ArrowUp: -1,
@@ -66,8 +66,6 @@ function onMenuKeydown(event: KeyboardEvent, close: () => void) {
 	if(move !== undefined) {
 		event.preventDefault();
 		focusItem(move);
-	} else if(event.key === 'Tab') {
-		close(); // Tab leaves the menu, as in native menus
 	}
 }
 
@@ -83,9 +81,7 @@ function select(item: I, close: () => void) {
 	if(item.disabled) { return; }
 	emit('select', item);
 	if(props.closeOnSelect) {
-		close();
-		// Focus goes back to the button that opened it, as when it's closed with Escape
-		nextTick(() => $trigger.value?.querySelector<HTMLElement>('button, a[href], [tabindex]:not([tabindex="-1"])')?.focus());
+		close(); // The dropdown gives the focus back to the button that opened it
 	}
 }
 </script>
@@ -100,7 +96,6 @@ function select(item: I, close: () => void) {
 	>
 		<template #trigger="api">
 			<span
-				ref="$trigger"
 				class="lnx-menu-trigger"
 				@click="api.toggle()"
 				@keydown="onTriggerKeydown($event, api.open)"
@@ -108,7 +103,7 @@ function select(item: I, close: () => void) {
 				<slot
 					name="trigger"
 					v-bind="api"
-					:attrs="{ 'aria-haspopup': 'menu', 'aria-expanded': api.isOpen, 'aria-controls': api.isOpen ? id : undefined }"
+					:attrs="{ id: `${id}-trigger`, 'aria-haspopup': 'menu', 'aria-expanded': api.isOpen, 'aria-controls': api.isOpen ? id : undefined }"
 				/>
 			</span>
 		</template>
@@ -119,8 +114,9 @@ function select(item: I, close: () => void) {
 				ref="$menu"
 				class="lnx-menu-list"
 				role="menu"
+				:aria-labelledby="`${id}-trigger`"
 				:style="{ width: cssWidth }"
-				@keydown="onMenuKeydown($event, api.close)"
+				@keydown="onMenuKeydown"
 			>
 				<template
 					v-for="(item, index) in items"
@@ -209,12 +205,12 @@ function select(item: I, close: () => void) {
 	}
 
 	&:focus-visible {
-		outline: 2px solid var(--lnx-color-primary);
+		outline: 2px solid var(--lnx-color-focus);
 		outline-offset: -2px;
 	}
 
 	&.is-danger {
-		color: var(--lnx-color-danger);
+		color: var(--lnx-color-danger-text);
 
 		&:focus {
 			background: color-mix(in srgb, var(--lnx-color-danger) 12%, transparent);

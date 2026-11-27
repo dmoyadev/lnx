@@ -352,6 +352,11 @@ const dropdownOffsetY = computed(() => {
 					</div>
 				</template>
 			</LnxInput>
+			<!-- Says when the search matches nothing, since the focus stays in the input -->
+			<span
+				class="sr-only"
+				role="status"
+			>{{ showOptions && searchable && !loadingOptions && !filteredOptions?.length ? config.texts.notFound : '' }}</span>
 		</div>
 
 		<template #content>
@@ -415,6 +420,9 @@ const dropdownOffsetY = computed(() => {
 				<li
 					v-else-if="loadingOptions"
 					class="list-option empty"
+					role="option"
+					aria-disabled="true"
+					aria-selected="false"
 				>
 					<slot name="loadingOptions">
 						<LnxSpinner size="16px" />
@@ -425,6 +433,9 @@ const dropdownOffsetY = computed(() => {
 				<li
 					v-else
 					class="list-option empty"
+					role="option"
+					aria-disabled="true"
+					aria-selected="false"
 				>
 					<slot name="notFound">
 						<small class="list-option-label">{{ config.texts.notFound }}</small>

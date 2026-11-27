@@ -29,7 +29,7 @@ defineSlots<{
 const id = useId();
 const $content = useTemplateRef<HTMLElement>('$content');
 
-// Focus goes into the popover when it opens, and Escape or a click outside give it back to the trigger
+// Focus goes into the popover when it opens, and Escape or Tab give it back to the trigger
 watch(open, async (isOpen) => {
 	if(!isOpen) { return; }
 	await nextTick();
@@ -40,6 +40,7 @@ watch(open, async (isOpen) => {
 
 <template>
 	<LnxDropdown
+		:id
 		v-model:open="open"
 		class="lnx-popover"
 		:placement
@@ -47,6 +48,7 @@ watch(open, async (isOpen) => {
 		:offset-y
 		:close-on-click-outside="trigger === 'click'"
 		:aria-label="label"
+		:aria-labelledby="label ? undefined : `${id}-trigger`"
 		role="dialog"
 	>
 		<template #trigger="api">
@@ -57,14 +59,13 @@ watch(open, async (isOpen) => {
 				<slot
 					name="trigger"
 					v-bind="api"
-					:attrs="{ 'aria-haspopup': 'dialog', 'aria-expanded': api.isOpen, 'aria-controls': api.isOpen ? id : undefined }"
+					:attrs="{ id: `${id}-trigger`, 'aria-haspopup': 'dialog', 'aria-expanded': api.isOpen, 'aria-controls': api.isOpen ? id : undefined }"
 				/>
 			</span>
 		</template>
 
 		<template #content="api">
 			<div
-				:id
 				ref="$content"
 				class="lnx-popover-content"
 				tabindex="-1"

@@ -184,7 +184,7 @@ function isChecked(option: O) {
 	}
 
 	&.has-error legend {
-		color: var(--lnx-color-danger);
+		color: var(--lnx-color-danger-text);
 	}
 
 	.option {
@@ -207,7 +207,7 @@ function isChecked(option: O) {
 			min-height: var(--lnx-control-height);
 			padding: 0 var(--lnx-control-padding-x);
 			justify-content: center;
-			border: var(--lnx-control-border-width) solid var(--lnx-color-border);
+			border: var(--lnx-control-border-width) solid var(--lnx-color-border-strong);
 			color: var(--lnx-color-text);
 			white-space: nowrap;
 			transition: background .15s, border-color .15s, color .15s;
@@ -216,18 +216,18 @@ function isChecked(option: O) {
 				padding-block: var(--lnx-spacing-1);
 			}
 
-			&:hover:not(:has(input:disabled)) {
+			&:hover:not(.is-checked, :has(input:disabled)) {
 				background: var(--lnx-color-gray-bg);
 			}
 
 			&.is-checked {
-				border-color: var(--lnx-color-primary);
-				background: var(--lnx-color-primary);
-				color: var(--lnx-color-primary-accent);
+				border-color: var(--lnx-color-primary-text);
+				background: var(--lnx-color-primary-text);
+				color: var(--lnx-color-surface);
 			}
 
 			&:has(input:focus-visible) {
-				outline: 2px solid var(--lnx-color-primary-light);
+				outline: 2px solid var(--lnx-color-focus);
 				outline-offset: 2px;
 				z-index: 1;
 			}
@@ -304,7 +304,7 @@ function isChecked(option: O) {
 			height: 16px;
 			margin: .15em 0 0;
 			appearance: auto;
-			accent-color: var(--lnx-color-primary);
+			accent-color: var(--lnx-color-primary-text);
 		}
 	}
 }

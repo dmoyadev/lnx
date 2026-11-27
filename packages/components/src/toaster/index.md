@@ -30,7 +30,7 @@ Short messages at the bottom of the page that tell the user an action is done, a
 ## Examples
 
 ### Undo
-With `undo`, the toast shows an undo button and stays 7 seconds. ⌘Z or Ctrl+Z undoes the newest one too, except while typing in a field, where it's the field's own undo. Afterwards, a toast says it was undone; if the function throws, a danger one says it couldn't.
+With `undo`, the toast shows an undo button and stays until it's closed, so there's time to reach the button with the keyboard or a screen reader. ⌘Z or Ctrl+Z undoes the newest one too, except while typing in a field, where it's the field's own undo. Afterwards, a toast says it was undone; if the function throws, a danger one says it couldn't.
 
 ```vue example
 <LnxButton @click="save()">Save</LnxButton>
@@ -43,7 +43,7 @@ const id = toast('Receipt saved', { undo: () => deleteReceipt() }); // returns t
 ```
 
 ### Variants
-`variant` takes the variants of the [button](/components/button/). Danger ones stay 9 seconds and are read out at once by screen readers.
+`variant` takes the variants of the [button](/components/button/). Danger ones stay until they're closed and are read out at once by screen readers.
 
 ```vue example
 <LnxButton variant="danger" @click="fail()">Fail</LnxButton>
@@ -52,7 +52,7 @@ const id = toast('Receipt saved', { undo: () => deleteReceipt() }); // returns t
 ```
 
 ### Duration and closing
-By default, a toast stays 4 seconds, 7 with `undo` and 9 if it's danger. The bar at the bottom shows the time left and stops while the toast is pointed at or focused. `duration: Infinity` keeps it until it's closed.
+By default, a toast stays 4 seconds. With `undo` or an action, or if it's danger, it stays until it's closed, so people have time to read it and reach its buttons. The bar at the bottom shows the time left and stops while the toast is pointed at or focused. `duration: Infinity` keeps it until it's closed.
 
 ```ts
 import { dismiss, toast, undo, toasts } from 'lnxjs-components';

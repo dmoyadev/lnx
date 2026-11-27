@@ -39,7 +39,8 @@ const inputAttrs = computed(() => {
 	const { class: _class, style, ...rest } = $attrs;
 	return rest;
 });
-const isDisabled = computed(() => props.isLoading || !!('disabled' in $attrs && ($attrs.disabled || $attrs.disabled === '')));
+// While loading it keeps the focus: it's only marked as disabled and its clicks are stopped
+const isDisabled = computed(() => !!('disabled' in $attrs && ($attrs.disabled || $attrs.disabled === '')));
 
 const $input = ref<HTMLInputElement>();
 defineExpose({ $input });
@@ -64,9 +65,12 @@ watchPostEffect(() => {
 					type="checkbox"
 					:indeterminate
 					:disabled="isDisabled"
+					:aria-disabled="isLoading || undefined"
 					:aria-busy="isLoading || undefined"
+					:aria-labelledby="$slots.default ? `${id}-label` : undefined"
 					:aria-invalid="hasError || undefined"
 					:aria-describedby="describedBy"
+					@click="isLoading && $event.preventDefault()"
 				>
 				<LnxSpinner
 					v-if="isLoading"
@@ -82,6 +86,7 @@ watchPostEffect(() => {
 			</span>
 			<span
 				v-if="!!$slots.default"
+				:id="`${id}-label`"
 				class="text"
 			>
 				<slot />
@@ -134,11 +139,11 @@ watchPostEffect(() => {
 
 		&.has-error {
 			.text {
-				color: var(--lnx-color-danger);
+				color: var(--lnx-color-danger-text);
 			}
 
 			input {
-				border-color: var(--lnx-color-danger);
+				border-color: var(--lnx-color-danger-text);
 			}
 		}
 	}
@@ -156,7 +161,7 @@ watchPostEffect(() => {
 		width: var(--lnx-checkbox-size);
 		height: var(--lnx-checkbox-size);
 		margin: 0;
-		border: var(--lnx-control-border-width) solid var(--lnx-color-border);
+		border: var(--lnx-control-border-width) solid var(--lnx-color-border-strong);
 		border-radius: var(--lnx-radius-2);
 		background: transparent;
 		appearance: none;
@@ -165,12 +170,12 @@ watchPostEffect(() => {
 
 		&:checked,
 		&:indeterminate {
-			border-color: var(--lnx-color-primary);
-			background: var(--lnx-color-primary);
+			border-color: var(--lnx-color-primary-text);
+			background: var(--lnx-color-primary-text);
 		}
 
 		&:focus-visible {
-			outline: 2px solid var(--lnx-color-primary);
+			outline: 2px solid var(--lnx-color-focus);
 			outline-offset: 1px;
 		}
 	}
@@ -181,7 +186,7 @@ watchPostEffect(() => {
 		margin: auto;
 		width: var(--lnx-checkbox-check-size);
 		height: var(--lnx-checkbox-check-size);
-		color: var(--lnx-color-primary-accent);
+		color: var(--lnx-color-surface);
 		opacity: 0;
 		pointer-events: none;
 		transition: opacity .15s;

@@ -72,12 +72,34 @@ onClickOutside([$handler, $dropdown], () => {
 	if(isShown.value && props.closeOnClickOutside) { hide(); }
 });
 
+const FOCUSABLE = 'input:not([type=hidden]), select, textarea, button, a[href], [tabindex]:not([tabindex="-1"])';
+function focusTrigger() {
+	$handler.value?.querySelector<HTMLElement>(FOCUSABLE)?.focus();
+}
+
 function onKeydown(event: KeyboardEvent) {
 	if(event.key !== 'Escape' || event.defaultPrevented || !isShown.value || !props.closeOnEscape) { return; }
 	event.preventDefault(); // Also keeps a modal dialog around it open
 	hide();
-	nextTick(() => $handler.value?.querySelector<HTMLElement>('input, button, a[href], [tabindex]:not([tabindex="-1"])')?.focus());
+	nextTick(focusTrigger);
 }
+
+/* The content is teleported away from the trigger, so Tab out of it closes it and goes on from the trigger, as if it came right after it */
+function onContentKeydown(event: KeyboardEvent) {
+	if(event.key !== 'Tab' || event.defaultPrevented || !$dropdown.value) { return; }
+	const focusables = [...$dropdown.value.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(el => !(el as HTMLButtonElement).disabled && el.getClientRects().length);
+	const edge = event.shiftKey ? focusables[0] : focusables.at(-1);
+	if(edge && document.activeElement !== edge && !(event.shiftKey && document.activeElement === $dropdown.value)) { return; }
+	if(event.shiftKey) { event.preventDefault(); }
+	// Without preventDefault, Tab then moves on from the trigger
+	focusTrigger();
+	hide();
+}
+
+/* When it closes with the focus inside, like after picking something, the focus goes back to the trigger instead of the page */
+watch(isShown, (isOpen) => {
+	if(!isOpen && $dropdown.value?.contains(document.activeElement)) { focusTrigger(); }
+});
 watch(isShown, (isOpen) => {
 	if(typeof document === 'undefined') { return; }
 	if(isOpen) {
@@ -125,6 +147,7 @@ defineExpose({
 					popover="manual"
 					tabindex="-1"
 					v-bind="$attrs"
+					@keydown="onContentKeydown"
 					@vue:mounted="({ el }: { el: Element }) => showInTopLayer(el)"
 				>
 					<slot

@@ -46,7 +46,8 @@ const $attrs = useAttrs();
 const config = useLnxConfig();
 const appComponents = getCurrentInstance()?.appContext.components ?? {};
 
-const isDisabled = computed(() => props.isLoading || ('disabled' in $attrs && ($attrs.disabled !== false && $attrs.disabled !== undefined && $attrs.disabled !== null)));
+const hasDisabledAttr = computed(() => 'disabled' in $attrs && $attrs.disabled !== false && $attrs.disabled !== undefined && $attrs.disabled !== null);
+const isDisabled = computed(() => props.isLoading || hasDisabledAttr.value);
 
 /* Without a router, a string `to` still works as a plain link */
 const linkComponent = computed(() => config.linkComponent ?? appComponents.RouterLink ?? 'a');
@@ -65,7 +66,9 @@ const bindings = computed(() => {
 		return {
 			...attrs,
 			type: (type as string | undefined) ?? 'button',
-			disabled: isDisabled.value, 
+			disabled: hasDisabledAttr.value,
+			// While loading it keeps the focus, so it's only marked as disabled and its clicks are stopped below
+			'aria-disabled': (props.isLoading && !hasDisabledAttr.value) || undefined,
 		};
 	}
 
@@ -208,6 +211,7 @@ a {
 	&.button-variant- {
 		&primary {
 			--lnx-button-tone: var(--lnx-color-primary);
+			--lnx-button-text-tone: var(--lnx-color-primary-text);
 			--lnx-button-background: var(--lnx-color-primary);
 			--lnx-button-color: var(--lnx-color-primary-accent);
 			--lnx-button-border-color: var(--lnx-color-primary);
@@ -220,6 +224,7 @@ a {
 
 		&danger {
 			--lnx-button-tone: var(--lnx-color-danger);
+			--lnx-button-text-tone: var(--lnx-color-danger-text);
 			--lnx-button-background: var(--lnx-color-danger);
 			--lnx-button-color: var(--lnx-color-danger-accent);
 			--lnx-button-border-color: var(--lnx-color-danger);
@@ -227,6 +232,7 @@ a {
 
 		&warning {
 			--lnx-button-tone: var(--lnx-color-warning);
+			--lnx-button-text-tone: var(--lnx-color-warning-text);
 			--lnx-button-background: var(--lnx-color-warning);
 			--lnx-button-color: var(--lnx-color-warning-accent);
 			--lnx-button-border-color: var(--lnx-color-warning);
@@ -234,6 +240,7 @@ a {
 
 		&success {
 			--lnx-button-tone: var(--lnx-color-success);
+			--lnx-button-text-tone: var(--lnx-color-success-text);
 			--lnx-button-background: var(--lnx-color-success);
 			--lnx-button-color: var(--lnx-color-success-accent);
 			--lnx-button-border-color: var(--lnx-color-success);
@@ -241,6 +248,7 @@ a {
 
 		&info {
 			--lnx-button-tone: var(--lnx-color-info);
+			--lnx-button-text-tone: var(--lnx-color-info-text);
 			--lnx-button-background: var(--lnx-color-info);
 			--lnx-button-color: var(--lnx-color-info-accent);
 			--lnx-button-border-color: var(--lnx-color-info);
@@ -253,23 +261,23 @@ a {
 
 			&.button-variant- {
 				&primary {
-					--lnx-button-color: var(--lnx-color-primary);
+					--lnx-button-color: var(--lnx-color-primary-text);
 				}
 
 				&danger {
-					--lnx-button-color: var(--lnx-color-danger);
+					--lnx-button-color: var(--lnx-color-danger-text);
 				}
 
 				&warning {
-					--lnx-button-color: var(--lnx-color-warning);
+					--lnx-button-color: var(--lnx-color-warning-text);
 				}
 
 				&success {
-					--lnx-button-color: var(--lnx-color-success);
+					--lnx-button-color: var(--lnx-color-success-text);
 				}
 
 				&info {
-					--lnx-button-color: var(--lnx-color-info);
+					--lnx-button-color: var(--lnx-color-info-text);
 				}
 			}
 		}
@@ -277,7 +285,7 @@ a {
 		/* Tinted background and text in the color of the variant */
 		&soft {
 			--lnx-button-background: color-mix(in srgb, var(--lnx-button-tone) 14%, transparent);
-			--lnx-button-color: var(--lnx-button-tone);
+			--lnx-button-color: var(--lnx-button-text-tone, var(--lnx-button-tone));
 			--lnx-button-border-color: transparent;
 
 			&:hover:not(.is-disabled) {
@@ -296,23 +304,23 @@ a {
 
 			&.button-variant- {
 				&primary {
-					--lnx-button-color: var(--lnx-color-primary);
+					--lnx-button-color: var(--lnx-color-primary-text);
 				}
 
 				&danger {
-					--lnx-button-color: var(--lnx-color-danger);
+					--lnx-button-color: var(--lnx-color-danger-text);
 				}
 
 				&warning {
-					--lnx-button-color: var(--lnx-color-warning);
+					--lnx-button-color: var(--lnx-color-warning-text);
 				}
 
 				&success {
-					--lnx-button-color: var(--lnx-color-success);
+					--lnx-button-color: var(--lnx-color-success-text);
 				}
 
 				&info {
-					--lnx-button-color: var(--lnx-color-info);
+					--lnx-button-color: var(--lnx-color-info-text);
 				}
 			}
 		}
@@ -327,23 +335,23 @@ a {
 
 			&.button-variant- {
 				&primary {
-					--lnx-button-color: var(--lnx-color-primary);
+					--lnx-button-color: var(--lnx-color-primary-text);
 				}
 
 				&danger {
-					--lnx-button-color: var(--lnx-color-danger);
+					--lnx-button-color: var(--lnx-color-danger-text);
 				}
 
 				&warning {
-					--lnx-button-color: var(--lnx-color-warning);
+					--lnx-button-color: var(--lnx-color-warning-text);
 				}
 
 				&success {
-					--lnx-button-color: var(--lnx-color-success);
+					--lnx-button-color: var(--lnx-color-success-text);
 				}
 
 				&info {
-					--lnx-button-color: var(--lnx-color-info);
+					--lnx-button-color: var(--lnx-color-info-text);
 				}
 			}
 		}

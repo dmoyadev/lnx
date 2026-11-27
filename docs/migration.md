@@ -39,6 +39,28 @@ It renders a `<div class="lnx-dropdown">` instead of a `<details class="dropdown
 ```
 :::
 
+### Colors are darker where they were too light to read
+Muted text, the borders of fields, checkboxes, radios and the switch, colored text and the focus ring now reach the WCAG AA contrast: 4.5:1 for text and 3:1 for borders and focus. They come from new tokens, which a custom theme gets from its own colors without doing anything:
+
+| Token | What it colors | Default |
+|---|---|---|
+| `--lnx-color-focus` | The focus ring | The text color |
+| `--lnx-color-border-strong` | Borders of fields, checkboxes and radios, and the switch track | `gray-6`, `gray-5` in dark mode |
+| `--lnx-color-primary-text`, `-danger-text`, `-warning-text`, `-success-text`, `-info-text` | Colored text on light backgrounds: outline, clear, link and soft buttons, soft and outline badges, and error messages | The color mixed with 50% black, the color itself in dark mode |
+
+The states shown in the primary color use `--lnx-color-primary-text` too, so they stand out from the background: the selected days and today in the calendar, checked checkboxes, switches and radio chips, the selected tab, selected chips and the progress bar. The text and check marks on them use `--lnx-color-surface`, white in light mode, and the switch thumb is dark in dark mode.
+
+If your theme set `--lnx-color-text-muted` or used `--lnx-color-border` for fields, check that they still reach those contrasts.
+
+### Toasts with undo, an action or the danger variant stay until they're closed
+They used to go away after 7 or 9 seconds, before many people could read them or reach their buttons. Pass `duration` only if the toast has nothing people need to act on.
+
+### Loading buttons, checkboxes and switches keep the focus
+While `is-loading`, they get `aria-disabled="true"` instead of `disabled`, so the focus doesn't jump to the page. They still ignore clicks. If your CSS styles them with `:disabled`, add `[aria-disabled="true"]`.
+
+### `LnxKbd` is read by screen readers
+It used to be hidden from them; now it says the combo, with `mod` as Command or Ctrl. Remove any text you added next to it only for screen readers.
+
 ## From 0.9 to 0.10
 
 ### `LnxButton` no longer submits forms by default

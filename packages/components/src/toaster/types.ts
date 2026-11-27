@@ -3,7 +3,7 @@ import type { ButtonVariant } from '../button';
 // #region ToastOptions
 export interface ToastOptions {
 	variant?: ButtonVariant; /* Color and icon. By default, grayscale */
-	duration?: number; /* Milliseconds it stays. By default, 4s, 7s with undo and 9s for danger. Infinity keeps it until it's closed */
+	duration?: number; /* Milliseconds it stays. By default 4s, and until it's closed for danger and with an action or undo. Infinity keeps it until it's closed */
 	undo?: () => unknown; /* Shows an undo button, also with ⌘Z or Ctrl+Z. It can return a promise */
 	title?: string; /* A bold line above the message */
 	action?: ToastAction; /* A button of your own, like 'View' or 'Retry'. The toast closes when it's clicked */

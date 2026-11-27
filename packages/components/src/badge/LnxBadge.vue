@@ -58,12 +58,13 @@ defineSlots<{
 		&.is-#{$variant} {
 			--lnx-badge-tone: var(--lnx-color-#{$variant});
 			--lnx-badge-tone-accent: var(--lnx-color-#{$variant}-accent);
+			--lnx-badge-text: var(--lnx-color-#{$variant}-text);
 		}
 	}
 
 	&.is-soft {
 		background: color-mix(in srgb, var(--lnx-badge-tone) 16%, transparent);
-		color: color-mix(in srgb, var(--lnx-badge-tone) 80%, var(--lnx-color-text));
+		color: var(--lnx-badge-text, var(--lnx-badge-tone));
 	}
 
 	&.is-solid {
@@ -73,7 +74,7 @@ defineSlots<{
 
 	&.is-outline {
 		border-color: color-mix(in srgb, var(--lnx-badge-tone) 50%, transparent);
-		color: color-mix(in srgb, var(--lnx-badge-tone) 80%, var(--lnx-color-text));
+		color: var(--lnx-badge-text, var(--lnx-badge-tone));
 	}
 
 	&.is-sm { --lnx-badge-height: 16px; font-size: 10px; }

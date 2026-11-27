@@ -22,7 +22,7 @@ Interactive content next to the element that opens it, like a small form or deta
 ## Examples
 
 ### Click to open
-The focus goes into the popover when it opens; Escape and clicking outside close it. Bind `attrs` from the `trigger` slot to the button for screen readers.
+The focus goes into the popover when it opens; Escape, Tab out of it and clicking outside close it, and the focus goes back to the button. Bind `attrs` from the `trigger` slot to the button for screen readers.
 
 ```vue example
 <LnxPopover label="Rename">
@@ -31,7 +31,7 @@ The focus goes into the popover when it opens; Escape and clicking outside close
   </template>
   <template #default="{ close }">
     <div style="display: grid; gap: 8px; padding: 12px; width: 240px">
-      <LnxInput placeholder="New name" />
+      <LnxInput aria-label="Name" placeholder="New name" />
       <LnxButton @click="close()">Save</LnxButton>
     </div>
   </template>

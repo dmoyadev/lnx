@@ -1,5 +1,5 @@
 <script setup lang="ts" generic="F extends DateValueFormat = 'date'">
-import { computed, Ref, ref, useAttrs, WritableComputedRef } from 'vue';
+import { computed, nextTick, Ref, ref, useAttrs, useId, WritableComputedRef } from 'vue';
 import { DROPDOWN_WIDTHS, LnxDropdown } from '../dropdown';
 import { CALENDAR_VIEW_TYPES, CalendarViewType, Item, LnxDatePickerWindow } from '../date-picker-window';
 import { DATE_FORMATS, DATE_VALUE_FORMATS, DateValueFormat, formatDate } from './helpers';
@@ -103,6 +103,17 @@ function close() {
 	isOpen.value = false;
 }
 
+// Enter in the field opens the calendar and moves the focus into it; a click opens it and leaves the focus on the field
+const dialogId = useId();
+const $window = ref<InstanceType<typeof LnxDatePickerWindow>>();
+function openAndFocus(event: KeyboardEvent) {
+	if((event.target as HTMLElement).tagName !== 'INPUT') { return; }
+	// Or the same Enter would also press the day that gets the focus, and close it again
+	event.preventDefault();
+	open();
+	nextTick(() => $window.value?.focus());
+}
+
 // The helper and error messages are part of the handler, below the input
 const dropdownOffsetY = computed(() => 6 - (!!slots.helper ? 16 : 0) - (!!slots.error ? 16 : 0));
 
@@ -169,20 +180,26 @@ const inputValue = computed(() => {
 
 <template>
 	<LnxDropdown
+		:id="dialogId"
 		v-model:open="isOpen"
 		:class="$attrs.class"
 		:style="$attrs.style"
 		:offset-y="dropdownOffsetY"
 		:width="DROPDOWN_WIDTHS.CONTENT"
 		is-block
+		role="dialog"
+		:aria-label="config.texts.chooseDate"
 	>
 		<div
 			@click="open()"
-			@keydown.enter="open()"
+			@keydown.enter="openAndFocus"
 		>
 			<LnxInput
 				v-bind="inputAttrs"
 				type="text"
+				aria-haspopup="dialog"
+				:aria-expanded="isOpen"
+				:aria-controls="isOpen ? dialogId : undefined"
 				:model-value="inputValue"
 				:is-loading
 				:has-error
@@ -206,6 +223,7 @@ const inputValue = computed(() => {
 		<template #content>
 			<div>
 				<LnxDatePickerWindow
+					ref="$window"
 					v-model="modelValue"
 					v-model:start="start"
 					v-model:end="end"

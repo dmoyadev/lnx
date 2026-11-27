@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, useAttrs, useTemplateRef } from 'vue';
+import { useLnxConfig } from '../config';
 
 const modelValue = defineModel<string>();
 
@@ -9,15 +10,20 @@ const props = withDefaults(defineProps<{
 	isLoading?: boolean; /* When loading, it is disabled and shows a different content */
 }>(), { length: 6 });
 
-defineSlots<{
-	default(): unknown; /* The label of the input */
-	helper(): unknown; /* The helper message of the input */
-	error(): unknown; /* The error message of the input */
+const $slots = defineSlots<{
+	default?(): unknown; /* The label of the input */
+	helper?(): unknown; /* The helper message of the input */
+	error?(): unknown; /* The error message of the input */
 }>();
 
 const _componentUID = Date.now().toString(36) + Math.random().toString(36).substring(2);
 
 const $attrs = useAttrs();
+const config = useLnxConfig();
+const describedBy = computed(() => [
+	$slots.helper ? `otp-helper-${_componentUID}` : undefined,
+	!props.isLoading && props.hasError ? `otp-error-${_componentUID}` : undefined,
+].filter(Boolean).join(' ') || undefined);
 const isDisabled = computed(() => props.isLoading || !!('disabled' in $attrs && ($attrs.disabled || $attrs.disabled === '')));
 
 const $inputs = useTemplateRef<HTMLInputElement[]>('$inputs');
@@ -90,18 +96,23 @@ onMounted(() => {
 		:class="{ 'has-error': hasError }"
 		@paste.prevent="handlePaste($event)"
 	>
-		<!-- Label -->
-		<label
+		<!-- Label of the group of digits, since each digit has its own name -->
+		<span
 			v-if="!!$slots.default"
+			:id="`otp-label-${_componentUID}`"
 			class="label"
-			:for="`otp-digit-1-${_componentUID}`"
 		>
 			<!-- @slot Label of the input -->
 			<slot />
-		</label>
+		</span>
 
-		<div class="digits">
-			<!-- Hidden input for accessibility and autofill -->
+		<div
+			class="digits"
+			role="group"
+			:aria-labelledby="$slots.default ? `otp-label-${_componentUID}` : undefined"
+			:aria-describedby="describedBy"
+		>
+			<!-- Hidden input for autofill, out of the tab order and of screen readers -->
 			<input
 				:id="`otp-${_componentUID}`"
 				v-model="modelValue"
@@ -109,6 +120,8 @@ onMounted(() => {
 				type="text"
 				inputmode="numeric"
 				class="sr-only"
+				tabindex="-1"
+				aria-hidden="true"
 			>
 
 			<input
@@ -125,7 +138,8 @@ onMounted(() => {
 				max="9"
 				required
 				:disabled="isDisabled"
-				:aria-label="`OTP digit ${index}`"
+				:aria-label="`${config.texts.digit} ${index}`"
+				:aria-invalid="hasError || undefined"
 				@input="handleInput($event, index)"
 				@keydown.delete="handleDelete(index)"
 				@keydown.left.prevent="handleArrow(index - 1)"
@@ -136,6 +150,7 @@ onMounted(() => {
 		<!-- Helper slot -->
 		<p
 			v-if="!!$slots.helper"
+			:id="`otp-helper-${_componentUID}`"
 			class="helper"
 		>
 			<slot name="helper" />
@@ -144,6 +159,7 @@ onMounted(() => {
 		<!-- Error slot -->
 		<p
 			v-if="!isLoading && hasError"
+			:id="`otp-error-${_componentUID}`"
 			class="error"
 		>
 			<slot name="error" />

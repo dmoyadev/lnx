@@ -3,6 +3,7 @@ import { computed, ref, useAttrs, watchPostEffect } from 'vue';
 import { UploadedFile } from './types';
 import { LnxIcon } from '../icon';
 import { BUTTON_MODES, BUTTON_VARIANTS, LnxButton } from '../button';
+import { useLnxConfig } from '../config';
 
 const props = defineProps<{
 	files?: UploadedFile[]; /* Files uploaded */
@@ -12,10 +13,10 @@ const props = defineProps<{
 	customValidity?: string; /* The error message of the input. It is the default value for the `error` slot */
 }>();
 
-defineSlots<{
-	default(): unknown; /* The label of the input */
-	helper(): unknown; /* The helper message of the input */
-	error(): unknown; /* The error message of the input */
+const $slots = defineSlots<{
+	default?(): unknown; /* The label of the input */
+	helper?(): unknown; /* The helper message of the input */
+	error?(): unknown; /* The error message of the input */
 	textWaitingState(): unknown; /* Text to be shown when idle */
 	textDraggedOverState(): unknown; /* Text to be shown when a file is being dragged over the component */
 	textUploading(): unknown; /* Text to be shown when a file is being uploaded */
@@ -30,6 +31,11 @@ const emit = defineEmits<{
 defineOptions({ inheritAttrs: false });
 
 const _componentUID = Date.now().toString(36) + Math.random().toString(36).substring(2);
+const config = useLnxConfig();
+const describedBy = computed(() => [
+	$slots.helper ? `${_componentUID}-helper` : undefined,
+	!props.isLoading && props.hasError ? `${_componentUID}-error` : undefined,
+].filter(Boolean).join(' ') || undefined);
 
 const $attrs = useAttrs();
 const inputAttrs = computed(() => {
@@ -95,7 +101,8 @@ function getIcon(): string {
 				ref="$input"
 				v-bind="inputAttrs"
 				:disabled="isDisabled"
-				aria-label=""
+				:aria-invalid="hasError || undefined"
+				:aria-describedby="describedBy"
 				type="file"
 				@change="upload($event)"
 			>
@@ -145,6 +152,7 @@ function getIcon(): string {
 			<div class="file-info">
 				<LnxButton
 					class="btn-clear"
+					:aria-label="`${config.texts.remove} ${file.name ?? ''}`.trim()"
 					:mode="BUTTON_MODES.CLEAR"
 					:variant="BUTTON_VARIANTS.GRAYSCALE"
 					@click="$emit('delete', file)"
@@ -175,6 +183,7 @@ function getIcon(): string {
 		<!-- Helper slot -->
 		<p
 			v-if="!!$slots.helper"
+			:id="`${_componentUID}-helper`"
 			class="helper"
 		>
 			<!-- @slot Helper message of the input -->
@@ -184,6 +193,7 @@ function getIcon(): string {
 		<!-- Error slot -->
 		<p
 			v-if="!isLoading && hasError"
+			:id="`${_componentUID}-error`"
 			class="error"
 		>
 			<!-- @slot Error message of the input. Defaults to the customValidity prop -->
@@ -218,6 +228,13 @@ function getIcon(): string {
 
 		&:focus-within .box {
 			border-color: var(--lnx-color-primary);
+		}
+
+		/* The input is see-through over the whole label, so the label shows its focus */
+		&:has(input:focus-visible) {
+			outline: 2px solid var(--lnx-color-focus);
+			outline-offset: 2px;
+			border-radius: var(--lnx-control-radius);
 		}
 
 

@@ -17,6 +17,15 @@ export interface LnxTexts {
 	loading: string; /* Accessible label of loading states */
 	shortcuts: string; /* Title of the keyboard shortcuts sheet */
 	undoLast: string; /* Description of the shortcut that undoes the last action */
+	showPassword: string; /* Accessible label of the button that shows the password of an input */
+	digit: string; /* Accessible label of each box of an OTP input, followed by its number */
+	chooseDate: string; /* Accessible label of the calendar of a date picker */
+	previousMonth: string; /* Accessible label of the calendar buttons that change the month */
+	nextMonth: string;
+	previousYear: string; /* Accessible label of the calendar buttons that change the year */
+	nextYear: string;
+	previousYears: string; /* Accessible label of the calendar buttons that jump {n} years */
+	nextYears: string;
 }
 // #endregion LnxTexts
 
@@ -46,6 +55,15 @@ export const DEFAULT_TEXTS: LnxTexts = {
 	loading: 'Loading',
 	shortcuts: 'Keyboard shortcuts',
 	undoLast: 'Undo the last action',
+	showPassword: 'Show password',
+	digit: 'Digit',
+	chooseDate: 'Choose a date',
+	previousMonth: 'Previous month',
+	nextMonth: 'Next month',
+	previousYear: 'Previous year',
+	nextYear: 'Next year',
+	previousYears: 'Previous {n} years',
+	nextYears: 'Next {n} years',
 };
 
 const EN_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];

@@ -13,8 +13,8 @@ defineSlots<{
 	<div
 		class="lnx-divider"
 		:class="[`is-${orientation}`, { 'is-subtle': subtle, 'has-label': $slots.default }]"
-		role="separator"
-		:aria-orientation="orientation"
+		:role="$slots.default ? undefined : 'separator'"
+		:aria-orientation="$slots.default ? undefined : orientation"
 	>
 		<span
 			v-if="$slots.default"

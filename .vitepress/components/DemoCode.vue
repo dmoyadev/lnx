@@ -29,6 +29,7 @@ function copyCode() {
 			:mode="BUTTON_MODES.CLEAR"
 			class="btn-copy"
 			:class="{ 'btn-copied': copied }"
+			:aria-label="copied ? 'Copied' : 'Copy code'"
 			@click="copyCode()"
 		/>
 

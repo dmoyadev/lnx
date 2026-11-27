@@ -34,10 +34,18 @@
 	/** Backgrounds: light by default, dark under .dark (see below) **/
 	--lnx-color-bg: var(--lnx-color-gray-1);
 	--lnx-color-text: var(--lnx-color-gray-8);
-	--lnx-color-text-muted: var(--lnx-color-gray-6); /* Placeholders and secondary content */
+	--lnx-color-text-muted: var(--lnx-color-gray-7); /* Placeholders and secondary content, at least 4.5:1 on bg, surface and surface-sunk */
 	--lnx-color-surface: var(--lnx-color-gray-0); /* Floating panels: dropdowns, calendars, modals */
 	--lnx-color-surface-sunk: var(--lnx-color-gray-2); /* Wells and sunk cards */
-	--lnx-color-border: var(--lnx-color-gray-4); /* Borders of controls and panels */
+	--lnx-color-border: var(--lnx-color-gray-4); /* Borders of panels and cards */
+	--lnx-color-border-strong: var(--lnx-color-gray-6); /* Borders of fields, checkboxes and other controls, at least 3:1 on bg and surface */
+	--lnx-color-focus: var(--lnx-color-text); /* The keyboard focus ring */
+	/* Text in the color of a variant, like outline buttons or error messages: darker than the variant so it reads on light backgrounds */
+	--lnx-color-primary-text: color-mix(in srgb, var(--lnx-color-primary) 50%, #000);
+	--lnx-color-danger-text: color-mix(in srgb, var(--lnx-color-danger) 50%, #000);
+	--lnx-color-warning-text: color-mix(in srgb, var(--lnx-color-warning) 50%, #000);
+	--lnx-color-success-text: color-mix(in srgb, var(--lnx-color-success) 50%, #000);
+	--lnx-color-info-text: color-mix(in srgb, var(--lnx-color-info) 50%, #000);
 	--lnx-color-divider: var(--lnx-color-gray-2); /* Separators inside panels */
 	--lnx-color-gray-bg: #99999922;
 	--lnx-color-gray-bg-accent: #99999955;
@@ -53,20 +61,34 @@
 	color-scheme: dark;
 	--lnx-color-bg: var(--lnx-color-gray-9);
 	--lnx-color-text: var(--lnx-color-gray-2);
-	--lnx-color-text-muted: var(--lnx-color-gray-5);
+	--lnx-color-text-muted: var(--lnx-color-gray-4);
 	--lnx-color-surface: var(--lnx-color-gray-9);
 	--lnx-color-surface-sunk: var(--lnx-color-gray-10);
 	--lnx-color-border: var(--lnx-color-gray-5);
+	--lnx-color-border-strong: var(--lnx-color-gray-5);
 	--lnx-color-divider: var(--lnx-color-gray-8);
+	--lnx-color-focus: var(--lnx-color-text);
+	--lnx-color-primary-text: var(--lnx-color-primary);
+	--lnx-color-danger-text: var(--lnx-color-danger);
+	--lnx-color-warning-text: var(--lnx-color-warning);
+	--lnx-color-success-text: var(--lnx-color-success);
+	--lnx-color-info-text: var(--lnx-color-info);
 }
 
 .light {
 	color-scheme: light;
 	--lnx-color-bg: var(--lnx-color-gray-1);
 	--lnx-color-text: var(--lnx-color-gray-8);
-	--lnx-color-text-muted: var(--lnx-color-gray-6);
+	--lnx-color-text-muted: var(--lnx-color-gray-7);
 	--lnx-color-surface: var(--lnx-color-gray-0);
 	--lnx-color-surface-sunk: var(--lnx-color-gray-2);
 	--lnx-color-border: var(--lnx-color-gray-4);
+	--lnx-color-border-strong: var(--lnx-color-gray-6);
 	--lnx-color-divider: var(--lnx-color-gray-2);
+	--lnx-color-focus: var(--lnx-color-text);
+	--lnx-color-primary-text: color-mix(in srgb, var(--lnx-color-primary) 50%, #000);
+	--lnx-color-danger-text: color-mix(in srgb, var(--lnx-color-danger) 50%, #000);
+	--lnx-color-warning-text: color-mix(in srgb, var(--lnx-color-warning) 50%, #000);
+	--lnx-color-success-text: color-mix(in srgb, var(--lnx-color-success) 50%, #000);
+	--lnx-color-info-text: color-mix(in srgb, var(--lnx-color-info) 50%, #000);
 }

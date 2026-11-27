@@ -87,10 +87,12 @@ onBeforeUnmount(() => {
 		@focusout="hide(0)"
 	>
 		<slot />
+		<!-- Only read through the aria-describedby of the element, not as text after it -->
 		<span
 			:id
 			ref="$description"
 			class="sr-only"
+			aria-hidden="true"
 		>
 			<slot name="content">{{ text }}</slot>
 		</span>

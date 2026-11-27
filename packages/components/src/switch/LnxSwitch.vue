@@ -30,7 +30,8 @@ const $slots = useSlots();
 const id = useId();
 const helperId = `${id}-helper`;
 const errorId = `${id}-error`;
-const isDisabled = computed(() => props.isLoading || !!('disabled' in $attrs && ($attrs.disabled || $attrs.disabled === '')));
+// While loading it keeps the focus: it's only marked as disabled and its clicks are stopped
+const isDisabled = computed(() => !!('disabled' in $attrs && ($attrs.disabled || $attrs.disabled === '')));
 const showError = computed(() => !props.isLoading && props.hasError);
 // The consumer's own aria-describedby is kept, and the helper and error are added to it
 const describedBy = computed(() => [
@@ -64,9 +65,12 @@ defineExpose({ $input });
 					type="checkbox"
 					role="switch"
 					:disabled="isDisabled"
+					:aria-disabled="isLoading || undefined"
 					:aria-busy="isLoading || undefined"
+					:aria-labelledby="$slots.default ? `${id}-label` : undefined"
 					:aria-invalid="hasError || undefined"
 					:aria-describedby="describedBy"
+					@click="isLoading && $event.preventDefault()"
 				>
 				<span class="thumb">
 					<LnxSpinner
@@ -77,6 +81,7 @@ defineExpose({ $input });
 			</span>
 			<span
 				v-if="!!$slots.default"
+				:id="`${id}-label`"
 				class="text"
 			>
 				<slot />
@@ -132,7 +137,7 @@ defineExpose({ $input });
 
 		&.has-error {
 			.text {
-				color: var(--lnx-color-danger);
+				color: var(--lnx-color-danger-text);
 			}
 
 			input:not(:checked) {
@@ -162,17 +167,17 @@ defineExpose({ $input });
 		margin: 0;
 		border: none;
 		border-radius: var(--lnx-radius-5);
-		background: var(--lnx-color-border);
+		background: var(--lnx-color-border-strong);
 		appearance: none;
 		cursor: inherit;
 		transition: background .2s;
 
 		&:checked {
-			background: var(--lnx-color-primary);
+			background: var(--lnx-color-primary-text);
 		}
 
 		&:focus-visible {
-			outline: 2px solid var(--lnx-color-primary);
+			outline: 2px solid var(--lnx-color-focus);
 			outline-offset: 2px;
 		}
 	}
@@ -185,8 +190,8 @@ defineExpose({ $input });
 		display: grid;
 		place-items: center;
 		border-radius: var(--lnx-radius-circle);
-		background: var(--lnx-color-gray-0);
-		color: var(--lnx-color-gray-10);
+		background: var(--lnx-color-surface);
+		color: var(--lnx-color-text);
 		box-shadow: var(--lnx-elevation-1);
 		pointer-events: none;
 		transition: translate .2s ease;

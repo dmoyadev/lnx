@@ -128,7 +128,7 @@ function onKeydown(event: KeyboardEvent) {
 		}
 
 		&:focus-visible {
-			outline: 2px solid var(--lnx-color-primary);
+			outline: 2px solid var(--lnx-color-focus);
 			outline-offset: 2px;
 		}
 

@@ -30,6 +30,8 @@ const showCode = defineModel<boolean>('showCode', { default: false });
 			:variant="BUTTON_VARIANTS.PRIMARY"
 			:shape="BUTTON_SHAPES.ICON"
 			:mode="BUTTON_MODES.OUTLINE"
+			aria-label="Dark mode"
+			:aria-pressed="isDark"
 			@click="isDark = !isDark"
 		>
 			<LnxIcon :icon="isDark ? 'tdesign:mode-dark' : 'iconamoon:mode-light-bold'" />
@@ -39,6 +41,7 @@ const showCode = defineModel<boolean>('showCode', { default: false });
 			:variant="BUTTON_VARIANTS.PRIMARY"
 			:shape="BUTTON_SHAPES.ICON"
 			:mode="BUTTON_MODES.OUTLINE"
+			aria-label="Reset"
 			@click="$emit('reset')"
 		>
 			<LnxIcon icon="ix:hard-reset" />

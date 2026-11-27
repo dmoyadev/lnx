@@ -6,8 +6,6 @@ import LnxToaster from './LnxToaster.vue';
 import type { Toast, ToastOptions } from './types';
 
 const DURATION_MS = 4000;
-const UNDO_DURATION_MS = 7000;
-const DANGER_DURATION_MS = 9000;
 
 /* The toasts on screen, the newest last */
 export const toasts = reactive<Toast[]>([]);
@@ -21,7 +19,8 @@ let lastId = 0;
 export function toast(message: string, options: ToastOptions = {}) {
 	ensureHost(LnxToaster, () => mountedToasters.value > 0);
 	const variant = options.variant ?? BUTTON_VARIANTS.GRAYSCALE;
-	const defaultDuration = variant === BUTTON_VARIANTS.DANGER ? DANGER_DURATION_MS : options.undo ? UNDO_DURATION_MS : DURATION_MS;
+	// Errors and toasts with a button stay until closed, so there's time to read them and reach the button with the keyboard
+	const defaultDuration = variant === BUTTON_VARIANTS.DANGER || options.undo || options.action ? Infinity : DURATION_MS;
 	const item: Toast = {
 		...options,
 		id: ++lastId,

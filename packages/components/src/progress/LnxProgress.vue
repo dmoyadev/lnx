@@ -65,7 +65,7 @@ const percent = computed(() => (isIndeterminate.value ? 0 : Math.min(100, Math.m
 
 <style scoped lang="scss">
 .lnx-progress {
-	--lnx-progress-tone: var(--lnx-color-primary);
+	--lnx-progress-tone: var(--lnx-color-primary-text);
 	--lnx-progress-height: 6px;
 
 	display: flex;
@@ -75,7 +75,7 @@ const percent = computed(() => (isIndeterminate.value ? 0 : Math.min(100, Math.m
 
 	@each $variant in danger, warning, success, info {
 		&.is-#{$variant} {
-			--lnx-progress-tone: var(--lnx-color-#{$variant});
+			--lnx-progress-tone: var(--lnx-color-#{$variant}-text);
 		}
 	}
 
