@@ -1,19 +1,27 @@
 <script lang="ts" setup>
-import { computed, ref, useAttrs, watchPostEffect } from 'vue';
+import { computed, ref, useAttrs, useId, useSlots, watchPostEffect } from 'vue';
 import { LnxIcon } from '../icon';
 import { LnxButton, BUTTON_MODES, BUTTON_SHAPES } from '../button';
+import { LnxSpinner } from '../spinner';
+import { isEmpty, type ControlSize } from '../helpers';
+import { useLnxConfig } from '../config';
 
 const props = withDefaults(defineProps<{
 	isClearable?: boolean; /* Indicates if a button should render to quickly clear the input */
 	isLoading?: boolean; /* When loading, it is disabled and shows different content */
 	hasError?: boolean; /* Indicates if it should show the error slot */
 	customValidity?: string; /* The error message of the input. It is the default value for the `error` slot */
-}>(), { customValidity: undefined });
+	size?: ControlSize; /* Height of the field: sm, md or lg. Same as the lnx-size-* classes */
+}>(), {
+	customValidity: undefined,
+	size: undefined, 
+});
 
 defineSlots<{
 	default(): unknown; /* The label of the input */
 	helper(): unknown; /* The helper message of the input */
 	error(): unknown; /* The error message of the input */
+	prefix(): unknown; /* Icon or text shown on the inside left of the input, like a currency sign */
 	icon(): unknown; /* The icon shown on the right side of the input */
 	overlay(): unknown; /* Content laid over the input box, like the selected option of a select */
 }>();
@@ -23,14 +31,25 @@ const modelValue = defineModel<string | number>();
 // $attrs go to the <input>; only class and style stay on the wrapper, so listeners don't fire twice
 defineOptions({ inheritAttrs: false });
 
-const _componentUID = Date.now().toString(36) + Math.random().toString(36).substring(2);
-
 const $attrs = useAttrs();
+const $slots = useSlots();
+const config = useLnxConfig();
+const fallbackId = useId();
+const inputId = computed(() => ($attrs.id as string | undefined) || fallbackId);
+const helperId = useId();
+const errorId = useId();
 const inputAttrs = computed(() => {
 	// eslint-disable-next-line @typescript-eslint/no-unused-vars
-	const { class: _class, style, ...rest } = $attrs;
+	const { class: _class, style, id, ...rest } = $attrs;
 	return rest;
 });
+const showError = computed(() => !props.isLoading && props.hasError);
+// The consumer's own aria-describedby is kept, and the helper and error are added to it
+const describedBy = computed(() => [
+	$attrs['aria-describedby'],
+	$slots.helper ? helperId : undefined,
+	showError.value ? errorId : undefined,
+].filter(Boolean).join(' ') || undefined);
 const inputType = computed<string>(() => $attrs.type as string ?? 'text');
 const isReadonly = computed(() => props.isLoading || !!('readonly' in $attrs && ($attrs.readonly || $attrs.readonly === '')));
 const isDisabled = computed(() => props.isLoading || !!('disabled' in $attrs && ($attrs.disabled || $attrs.disabled === '')));
@@ -48,7 +67,7 @@ const showPassword = ref(false);
 <template>
 	<div
 		class="input"
-		:class="$attrs.class"
+		:class="[$attrs.class, size && `lnx-size-${size}`]"
 		:style="$attrs.style"
 	>
 		<label
@@ -63,17 +82,29 @@ const showPassword = ref(false);
 				<slot />
 			</span>
 
-			<span class="input-wrapper">
+			<span
+				class="input-wrapper"
+				:class="{ 'has-prefix': $slots.prefix }"
+			>
+				<span
+					v-if="$slots.prefix"
+					class="prefix"
+				>
+					<!-- @slot Icon or text shown on the inside left of the input -->
+					<slot name="prefix" />
+				</span>
+
 				<!-- Actual input -->
 				<input
-					:id="($attrs.id as string) || _componentUID"
+					:id="inputId"
 					ref="$input"
 					v-model="modelValue"
 					v-bind="inputAttrs"
 					:type="showPassword ? 'text' : inputType"
 					:readonly="isReadonly"
 					:disabled="isDisabled"
-					aria-label=""
+					:aria-invalid="hasError || undefined"
+					:aria-describedby="describedBy"
 					@input="modelValue = ($event.target as HTMLInputElement).value"
 				>
 
@@ -84,24 +115,24 @@ const showPassword = ref(false);
 				<span
 					v-if="$slots.icon
 						|| isLoading
-						|| (isClearable && !!modelValue)
+						|| (isClearable && !isEmpty(modelValue) && modelValue !== '')
 						|| ['search', 'password', 'email', 'tel'].includes(inputType)"
 					class="icon"
 				>
 					<!-- Clearable button -->
 					<LnxButton
 						v-if="isClearable
-							&& !!modelValue
+							&& !isEmpty(modelValue) && modelValue !== ''
 							&& !isLoading
 							&& inputType !== 'password'
-							&& !isLoading 
 							&& !isDisabled
 						"
 						:mode="BUTTON_MODES.CLEAR"
 						:shape="BUTTON_SHAPES.ICON"
 						type="button"
 						class="btn-icon"
-						@click="modelValue = inputType === 'number' ? 0 : ''"
+						:aria-label="config.texts.clear"
+						@click="modelValue = inputType === 'number' ? undefined : ''; $input?.focus()"
 					>
 						<LnxIcon icon="mdi:clear" />
 					</LnxButton>
@@ -143,9 +174,9 @@ const showPassword = ref(false);
 						</LnxButton>
 					</slot>
 
-					<LnxIcon
+					<LnxSpinner
 						v-else-if="isLoading"
-						icon="line-md:loading-loop"
+						size="1.1em"
 					/>
 				</span>
 			</span>
@@ -154,6 +185,7 @@ const showPassword = ref(false);
 		<!-- Helper slot -->
 		<p
 			v-if="!!$slots.helper"
+			:id="helperId"
 			class="helper"
 		>
 			<!-- @slot Helper message of the input -->
@@ -162,7 +194,8 @@ const showPassword = ref(false);
 
 		<!-- Error slot -->
 		<p
-			v-if="!isLoading && hasError"
+			v-if="showError"
+			:id="errorId"
 			class="error"
 		>
 			<!-- @slot Error message of the input. Defaults to the customValidity prop -->
@@ -211,6 +244,22 @@ const showPassword = ref(false);
 					-webkit-appearance: revert;
 					margin-right: -4px;
 				}
+			}
+
+			.prefix {
+				display: flex;
+				align-items: center;
+				position: absolute;
+				top: 50%;
+				transform: translateY(-50%);
+				left: var(--lnx-control-padding-x);
+				color: var(--lnx-color-text-muted);
+				font-size: var(--lnx-control-font-size);
+				pointer-events: none;
+			}
+
+			&.has-prefix input {
+				padding-left: calc(var(--lnx-control-padding-x) + var(--lnx-input-prefix-width, 1.4em) + var(--lnx-spacing-1));
 			}
 
 			// Leave room for the icon so the text never runs under it
