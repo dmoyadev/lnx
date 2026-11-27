@@ -60,3 +60,8 @@ iconify-icon {
 	clip: rect(0, 0, 0, 0);
 	white-space: nowrap;
 }
+
+/* No page scroll behind an open modal, drawer or confirm */
+html:has(dialog.lnx-modal:modal, dialog.lnx-confirm:modal) {
+	overflow: hidden;
+}
