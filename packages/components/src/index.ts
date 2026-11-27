@@ -32,4 +32,5 @@ export * from './alert';
 export * from './divider';
 export * from './progress';
 export * from './tooltip';
+export * from './popover';
 export * from './avatar';
