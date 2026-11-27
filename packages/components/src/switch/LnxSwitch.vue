@@ -1,18 +1,22 @@
 <script setup lang="ts">
-import { computed, ref, useAttrs, useId } from 'vue';
-import { LnxIcon } from '../icon';
+import { computed, ref, useAttrs, useId, useSlots } from 'vue';
+import { LnxSpinner } from '../spinner';
 import { SWITCH_LABEL_POSITIONS, SwitchLabelPosition } from './types';
 
-withDefaults(defineProps<{
+const props = withDefaults(defineProps<{
 	isLoading?: boolean; /* When loading, it is disabled and the thumb shows a spinner */
 	labelPosition?: SwitchLabelPosition; /* The label before the switch, with the switch at the end of the row as in settings, or after it */
+	hasError?: boolean; /* Indicates if it should show the error slot */
+	customValidity?: string; /* The error message of the switch. It is the default value for the `error` slot */
 }>(), {
+	customValidity: undefined,
 	labelPosition: SWITCH_LABEL_POSITIONS.END,
 });
 
 defineSlots<{
 	default(): unknown; /* The label of the switch */
 	helper(): unknown; /* The helper message of the switch */
+	error(): unknown; /* The error message of the switch */
 }>();
 
 /* Whether the switch is on */
@@ -22,8 +26,18 @@ const model = defineModel<boolean>();
 defineOptions({ inheritAttrs: false });
 
 const $attrs = useAttrs();
+const $slots = useSlots();
 const id = useId();
 const helperId = `${id}-helper`;
+const errorId = `${id}-error`;
+const isDisabled = computed(() => props.isLoading || !!('disabled' in $attrs && ($attrs.disabled || $attrs.disabled === '')));
+const showError = computed(() => !props.isLoading && props.hasError);
+// The consumer's own aria-describedby is kept, and the helper and error are added to it
+const describedBy = computed(() => [
+	$attrs['aria-describedby'],
+	$slots.helper ? helperId : undefined,
+	showError.value ? errorId : undefined,
+].filter(Boolean).join(' ') || undefined);
 const inputAttrs = computed(() => {
 	// eslint-disable-next-line @typescript-eslint/no-unused-vars
 	const { class: _class, style, ...rest } = $attrs;
@@ -40,7 +54,7 @@ defineExpose({ $input });
 		:class="[$attrs.class, `is-label-${labelPosition}`]"
 		:style="$attrs.style"
 	>
-		<label>
+		<label :class="{ 'has-error': hasError }">
 			<span class="track">
 				<input
 					v-bind="inputAttrs"
@@ -49,15 +63,15 @@ defineExpose({ $input });
 					v-model="model"
 					type="checkbox"
 					role="switch"
-					:disabled="isLoading || ($attrs.disabled as boolean | undefined)"
+					:disabled="isDisabled"
 					:aria-busy="isLoading || undefined"
-					:aria-describedby="$slots.helper ? helperId : undefined"
+					:aria-invalid="hasError || undefined"
+					:aria-describedby="describedBy"
 				>
 				<span class="thumb">
-					<LnxIcon
+					<LnxSpinner
 						v-if="isLoading"
-						icon="line-md:loading-loop"
-						:size="12"
+						size="70%"
 					/>
 				</span>
 			</span>
@@ -75,6 +89,16 @@ defineExpose({ $input });
 			class="helper"
 		>
 			<slot name="helper" />
+		</p>
+
+		<p
+			v-if="showError"
+			:id="errorId"
+			class="error"
+		>
+			<slot name="error">
+				{{ customValidity }}
+			</slot>
 		</p>
 	</div>
 </template>
@@ -104,6 +128,16 @@ defineExpose({ $input });
 
 		&:has(input:disabled:not([aria-busy])) {
 			opacity: .5;
+		}
+
+		&.has-error {
+			.text {
+				color: var(--lnx-color-danger);
+			}
+
+			input:not(:checked) {
+				outline: var(--lnx-control-border-width) solid var(--lnx-color-danger);
+			}
 		}
 	}
 
