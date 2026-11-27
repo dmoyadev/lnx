@@ -25,4 +25,5 @@ export * from './radio-group';
 export * from './switch';
 export * from './tabs';
 export * from './spinner';
+export * from './badge';
 export * from './avatar';
