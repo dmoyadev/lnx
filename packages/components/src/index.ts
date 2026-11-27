@@ -30,4 +30,5 @@ export * from './chip';
 export * from './card';
 export * from './alert';
 export * from './divider';
+export * from './progress';
 export * from './avatar';
