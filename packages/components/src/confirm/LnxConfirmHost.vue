@@ -2,6 +2,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, useId, useTemplateRef, watch } from 'vue';
 import { BUTTON_MODES, BUTTON_VARIANTS, LnxButton } from '../button';
 import { useLnxConfig } from '../config';
+import { backdropListeners } from '../helpers';
 import { confirmQueue, mountedConfirmHosts } from './state';
 
 const config = useLnxConfig();
@@ -38,16 +39,7 @@ function onCancel(event: Event) {
 	answer(false);
 }
 
-function onDialogClick(event: MouseEvent) {
-	// Clicks on the backdrop target the dialog itself, outside its box
-	const rect = $dialog.value!.getBoundingClientRect();
-	const isOnBackdrop = event.target === $dialog.value && (
-		event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom
-	);
-	if(isOnBackdrop) {
-		answer(false);
-	}
-}
+const backdrop = backdropListeners(() => answer(false));
 
 // Answered dialogs leave one by one, and the page is inert until the last one is gone, so every one tries
 function restoreFocus() {
@@ -69,7 +61,8 @@ function restoreFocus() {
 				:aria-labelledby="titleId"
 				:aria-describedby="current.message ? messageId : undefined"
 				@cancel="onCancel"
-				@click="onDialogClick"
+				@pointerdown="backdrop.onPointerdown"
+				@click="backdrop.onClick"
 			>
 				<h2 :id="titleId">
 					{{ current.title }}

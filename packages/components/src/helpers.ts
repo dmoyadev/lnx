@@ -59,3 +59,26 @@ export const CONTROL_SIZES = {
 } as const;
 export type ControlSize = ValueOf<typeof CONTROL_SIZES>;
 // #endregion ControlSize
+
+/* Whether a pointer event on a modal dialog landed on its backdrop: those target the dialog itself, outside its box */
+function isOnBackdrop(event: MouseEvent) {
+	const dialog = event.currentTarget as HTMLElement;
+	if(event.target !== dialog) { return false; }
+	const rect = dialog.getBoundingClientRect();
+	return event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom;
+}
+
+/**
+ * Listeners for a modal dialog that close it with a click on the backdrop.
+ * The press must start there too, so selecting text inside and releasing outside doesn't close it
+ */
+export function backdropListeners(close: () => void) {
+	let pressedOnBackdrop = false;
+	return {
+		onPointerdown: (event: PointerEvent) => { pressedOnBackdrop = isOnBackdrop(event); },
+		onClick: (event: MouseEvent) => {
+			if(pressedOnBackdrop && isOnBackdrop(event)) { close(); }
+			pressedOnBackdrop = false;
+		},
+	};
+}
