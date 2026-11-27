@@ -31,4 +31,5 @@ export * from './card';
 export * from './alert';
 export * from './divider';
 export * from './progress';
+export * from './tooltip';
 export * from './avatar';
