@@ -27,4 +27,5 @@ export * from './tabs';
 export * from './spinner';
 export * from './badge';
 export * from './chip';
+export * from './card';
 export * from './avatar';
