@@ -50,3 +50,12 @@ export function isOutOfViewport(element: HTMLElement): OutOfView {
 	out.all = out.top && out.left && out.bottom && out.right;
 	return out;
 }
+
+// #region ControlSize
+export const CONTROL_SIZES = {
+	SM: 'sm',
+	MD: 'md',
+	LG: 'lg',
+} as const;
+export type ControlSize = ValueOf<typeof CONTROL_SIZES>;
+// #endregion ControlSize

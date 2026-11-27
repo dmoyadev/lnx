@@ -2,6 +2,8 @@ import './themes/base/index.scss';
 
 export { createLnx, LNX_CONFIG_KEY, DEFAULT_TEXTS } from './config';
 export type { LnxOptions, LnxTexts } from './config';
+export { CONTROL_SIZES } from './helpers';
+export type { ControlSize } from './helpers';
 
 export * from './button';
 export * from './icon';

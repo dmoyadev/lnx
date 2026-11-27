@@ -3,30 +3,37 @@
 	 * Size of buttons and form fields, shared so they line up side by side.
 	 * Override them on :root to resize the whole app, or on any element (style or class) to resize only what is inside it.
 	 */
-	--lnx-control-height: 28px;
+	--lnx-control-height-sm: var(--lnx-spacing-5);
+	--lnx-control-height-md: 28px;
+	--lnx-control-height-lg: var(--lnx-spacing-7);
+	--lnx-control-height: var(--lnx-control-height-md);
 	--lnx-control-padding-x: var(--lnx-spacing-2);
 	--lnx-control-font-size: var(--lnx-font-size-small);
 	--lnx-control-radius: var(--lnx-radius-2);
 	--lnx-control-border-width: 1px;
 	--lnx-control-gap: var(--lnx-spacing-1); /* Between the label, the control and its messages */
 
-	/* Heights of the size classes below. Change them here, since a class can't read the value it overrides */
-	--lnx-control-height-small: var(--lnx-spacing-5);
-	--lnx-control-height-large: var(--lnx-spacing-7);
-
 	/* Floating panels: dropdowns, calendars, modals */
 	--lnx-surface-radius: var(--lnx-radius-3);
 }
 
-/* Smaller or bigger controls inside an element, or on a single button or field */
+/* Smaller or bigger controls inside an element, or on a single button or field. Components with a `size` prop add these classes */
+.lnx-size-sm,
 .lnx-size-small {
-	--lnx-control-height: var(--lnx-control-height-small);
+	--lnx-control-height: var(--lnx-control-height-sm);
 	--lnx-control-padding-x: var(--lnx-spacing-2);
 	--lnx-control-font-size: var(--lnx-font-size-legal);
 }
 
+.lnx-size-md {
+	--lnx-control-height: var(--lnx-control-height-md);
+	--lnx-control-padding-x: var(--lnx-spacing-2);
+	--lnx-control-font-size: var(--lnx-font-size-small);
+}
+
+.lnx-size-lg,
 .lnx-size-large {
-	--lnx-control-height: var(--lnx-control-height-large);
+	--lnx-control-height: var(--lnx-control-height-lg);
 	--lnx-control-padding-x: var(--lnx-spacing-5);
 	--lnx-control-font-size: var(--lnx-font-size-body);
 }
