@@ -1,7 +1,6 @@
 <script setup lang="ts" generic="F extends DateValueFormat = 'date'">
-import { computed, Ref, ref, useAttrs, useTemplateRef, WritableComputedRef } from 'vue';
+import { computed, Ref, ref, useAttrs, WritableComputedRef } from 'vue';
 import { DROPDOWN_WIDTHS, LnxDropdown } from '../dropdown';
-import { onClickOutside } from '../select/onClickOutside';
 import { CALENDAR_VIEW_TYPES, CalendarViewType, Item, LnxDatePickerWindow } from '../date-picker-window';
 import { DATE_FORMATS, DATE_VALUE_FORMATS, DateValueFormat, formatDate } from './helpers';
 import { toDate } from '../date-picker-window/helpers';
@@ -103,8 +102,6 @@ function open() {
 function close() {
 	isOpen.value = false;
 }
-const $calendar = useTemplateRef<HTMLElement>('$calendar');
-onClickOutside($calendar as Ref<HTMLElement>, close);
 
 // The helper and error messages are part of the handler, below the input
 const dropdownOffsetY = computed(() => 6 - (!!slots.helper ? 16 : 0) - (!!slots.error ? 16 : 0));
@@ -172,16 +169,16 @@ const inputValue = computed(() => {
 
 <template>
 	<LnxDropdown
+		v-model:open="isOpen"
 		:class="$attrs.class"
 		:style="$attrs.style"
-		:is-open="isOpen"
 		:offset-y="dropdownOffsetY"
 		:width="DROPDOWN_WIDTHS.CONTENT"
+		is-block
 	>
 		<div
 			@click="open()"
 			@keydown.enter="open()"
-			@keydown.esc="close()"
 		>
 			<LnxInput
 				v-bind="inputAttrs"
@@ -207,10 +204,7 @@ const inputValue = computed(() => {
 		</div>
 
 		<template #content>
-			<div
-				ref="$calendar"
-				@keydown.esc="close()"
-			>
+			<div>
 				<LnxDatePickerWindow
 					v-model="modelValue"
 					v-model:start="start"
