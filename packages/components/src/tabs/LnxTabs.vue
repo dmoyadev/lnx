@@ -1,11 +1,18 @@
 <script setup lang="ts" generic="T extends string | number">
 import { computed, getCurrentInstance, nextTick, onBeforeUnmount, onMounted, ref, useId, useSlots, useTemplateRef, watch } from 'vue';
 import { LnxIcon } from '../icon';
-import type { Tab } from './types';
+import type { Tab, TabsVariant } from './types';
+import type { ControlSize } from '../helpers';
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
 	tabs: Tab<T>[]; /* The tabs. Each one shows the slot named as its value, if there is one */
-}>();
+	variant?: TabsVariant; /* A line under the selected tab, a filled pill, or a segmented control */
+	size?: ControlSize; /* Height of the tabs: sm, md or lg. Same as the lnx-size-* classes */
+	fullWidth?: boolean; /* The tabs share the whole width of the bar */
+}>(), {
+	variant: 'underline',
+	size: undefined, 
+});
 
 defineSlots<Record<string, () => unknown>>(); /* One slot per tab, named as its value, with its panel. Without slots only the bar is shown */
 
@@ -41,7 +48,10 @@ const routeTab = computed(() => {
 		if(!tab.to) { continue; }
 		const tabPath = globals.$router.resolve(tab.to).path;
 		if((path === tabPath || path.startsWith(`${tabPath.replace(/\/$/, '')}/`)) && tabPath.length > (best?.length ?? -1)) {
-			best = { tab, length: tabPath.length };
+			best = {
+				tab,
+				length: tabPath.length, 
+			};
 		}
 	}
 	return best?.tab;
@@ -84,17 +94,34 @@ function onKeydown(event: KeyboardEvent) {
 }
 
 /* The underline slides to the selected tab */
-const indicator = ref({ left: 0, width: 0 });
+const indicator = ref({
+	left: 0,
+	width: 0, 
+});
 function placeIndicator() {
 	const $tab = selected.value && document.getElementById(tabId(selected.value));
-	indicator.value = $tab ? { left: $tab.offsetLeft, width: $tab.offsetWidth } : { left: 0, width: 0 };
+	indicator.value = $tab ? {
+		left: $tab.offsetLeft,
+		width: $tab.offsetWidth, 
+	} : {
+		left: 0,
+		width: 0, 
+	};
 }
 watch(selected, async () => {
 	await nextTick();
 	placeIndicator();
 	const $tab = selected.value && document.getElementById(tabId(selected.value));
-	$tab?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+	$tab?.scrollIntoView({
+		block: 'nearest',
+		inline: 'nearest', 
+	});
 });
+// Labels, badges or tabs that change move the selected one without resizing the bar
+watch(() => props.tabs, async () => {
+	await nextTick();
+	placeIndicator();
+}, { deep: true });
 let observer: ResizeObserver | undefined;
 onMounted(() => {
 	placeIndicator();
@@ -109,7 +136,7 @@ const hasPanel = computed(() => !!selected.value && !!slots[String(selected.valu
 <template>
 	<div
 		class="lnx-tabs"
-		:class="$attrs.class"
+		:class="[$attrs.class, `is-${variant}`, size && `lnx-size-${size}`, { 'is-full-width': fullWidth }]"
 		:style="$attrs.style"
 	>
 		<div
@@ -223,6 +250,11 @@ const hasPanel = computed(() => !!selected.value && !!slots[String(selected.valu
 	&:focus-visible {
 		outline-offset: -2px;
 	}
+
+	.is-full-width & {
+		flex: 1 1 0;
+		justify-content: center;
+	}
 }
 
 .badge {
@@ -246,6 +278,62 @@ const hasPanel = computed(() => !!selected.value && !!slots[String(selected.valu
 	background: var(--lnx-color-primary);
 	pointer-events: none;
 	transition: translate .25s ease, width .25s ease;
+}
+
+/* Pills and segmented: the indicator is the background of the selected tab */
+.is-pills,
+.is-segmented {
+	.tablist {
+		border-bottom: none;
+	}
+
+	.tab {
+		position: relative;
+		z-index: 1;
+		height: var(--lnx-control-height);
+		border-radius: var(--lnx-control-radius);
+	}
+
+	.indicator {
+		top: 0;
+		height: auto;
+		border-radius: var(--lnx-control-radius);
+	}
+}
+
+.is-pills {
+	.tab {
+		border-radius: var(--lnx-radius-5);
+
+		&[aria-selected="true"] {
+			color: var(--lnx-color-primary-accent);
+		}
+	}
+
+	.indicator {
+		border-radius: var(--lnx-radius-5);
+	}
+}
+
+.is-segmented {
+	.tablist {
+		gap: 0;
+		padding: 2px;
+		border-radius: calc(var(--lnx-control-radius) + 2px);
+		background: var(--lnx-color-gray-bg);
+	}
+
+	&:not(.is-full-width) .tablist {
+		align-self: flex-start;
+		max-width: 100%;
+	}
+
+	.indicator {
+		top: 2px;
+		bottom: 2px;
+		background: var(--lnx-color-surface);
+		box-shadow: var(--lnx-elevation-1);
+	}
 }
 
 .panel:focus-visible {

@@ -8,3 +8,10 @@ export interface Tab<T = string> {
 	disabled?: boolean; /* Can't be selected */
 }
 // #endregion Tab
+
+export const TABS_VARIANTS = {
+	UNDERLINE: 'underline',
+	PILLS: 'pills',
+	SEGMENTED: 'segmented',
+} as const;
+export type TabsVariant = typeof TABS_VARIANTS[keyof typeof TABS_VARIANTS];
