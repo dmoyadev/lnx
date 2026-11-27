@@ -28,4 +28,5 @@ export * from './spinner';
 export * from './badge';
 export * from './chip';
 export * from './card';
+export * from './alert';
 export * from './avatar';
