@@ -1,9 +1,27 @@
 import { defineConfig } from 'vite';
 import vue from '@vitejs/plugin-vue';
+import type { Plugin } from 'vite';
+
+/* Wraps the built stylesheet in @layer lnx, so any unlayered rule of the app wins over the library without !important */
+function cssLayer(): Plugin {
+	return {
+		name: 'lnx-css-layer',
+		generateBundle(_, bundle) {
+			for (const file of Object.values(bundle)) {
+				if (file.type !== 'asset' || !file.fileName.endsWith('.css')) continue;
+				const css = String(file.source);
+				if (css.includes('@import')) continue; // fonts.css: @import can't live inside a layer
+				const charset = css.match(/^@charset "[^"]*";/)?.[0] ?? '';
+				file.source = `${charset}@layer lnx{${css.slice(charset.length)}}`;
+			}
+		},
+	};
+}
 
 export default defineConfig({
 	plugins: [
 		vue({ template: { compilerOptions: { isCustomElement: tag => tag === 'iconify-icon' } } }),
+		cssLayer(),
 	],
 
 	build: {

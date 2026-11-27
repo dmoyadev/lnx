@@ -8,6 +8,7 @@
 @use '../bobcat';
 @use '../iberian';
 
+/* The whole stylesheet ships inside @layer lnx (see vite.config.ts), so any unlayered rule of the app wins over it */
 :root {
 	html {
 		font-size: 100%; /* Default to 16px; easy to scale with rem units */
