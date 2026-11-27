@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, useId, useTemplateRef } from 'vue';
 import { useLnxConfig } from '../config';
+import { backdropListeners } from '../helpers';
 import { LnxIcon } from '../icon';
 import LnxKbd from './LnxKbd.vue';
 import { shortcutBindings, useShortcut } from './shortcuts';
@@ -25,10 +26,14 @@ const described = computed(() => {
 		.map(binding => [binding.combo, binding]));
 	const rows = new Map<string, string[]>();
 	for(const { combo, description } of [...winners.values()].reverse()) {
-		rows.set(description!, [...(rows.get(description!) ?? []), combo]);
+		const text = typeof description === 'function' ? description() : description!;
+		rows.set(text, [...(rows.get(text) ?? []), combo]);
 	}
 	return [
-		...Array.from(rows, ([description, combos]) => ({ description, combos })),
+		...Array.from(rows, ([description, combos]) => ({
+			description,
+			combos, 
+		})),
 		...props.rows,
 	];
 });
@@ -41,15 +46,9 @@ function toggle() {
 	}
 }
 
-useShortcut(props.combo, toggle, { description: config.texts.shortcuts });
+useShortcut(props.combo, toggle, { description: () => config.texts.shortcuts });
 
-function onDialogClick(event: MouseEvent) {
-	// Clicks on the backdrop target the dialog itself, outside its box
-	const rect = $dialog.value!.getBoundingClientRect();
-	if(event.target === $dialog.value && (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom)) {
-		$dialog.value!.close();
-	}
-}
+const backdrop = backdropListeners(() => $dialog.value?.close());
 
 defineExpose({ toggle });
 </script>
@@ -60,7 +59,8 @@ defineExpose({ toggle });
 		ref="$dialog"
 		class="lnx-shortcuts-sheet"
 		:aria-labelledby="titleId"
-		@click="onDialogClick"
+		@pointerdown="backdrop.onPointerdown"
+		@click="backdrop.onClick"
 	>
 		<header>
 			<h2 :id="titleId">

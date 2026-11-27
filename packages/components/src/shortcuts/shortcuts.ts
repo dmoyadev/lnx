@@ -19,6 +19,8 @@ const KEY_LABELS: Record<string, string> = {
 	arrowleft: '←',
 	arrowright: '→',
 	backspace: '⌫',
+	tab: 'Tab',
+	space: 'Space',
 };
 
 /* Whether the event comes from a text field, where single keys are text and only shortcuts with mod apply */
@@ -26,9 +28,9 @@ export function isTyping(target: EventTarget | null) {
 	return hasDOM && target instanceof HTMLElement && !!target.closest(TEXT_FIELDS);
 }
 
-/* The labels of the keys of a combo, like ['⌘', '↵'] for 'mod+enter' */
+/* The labels of the keys of a combo, like ['⌘', '↵'] for 'mod+enter' or ['⇧', 'Tab'] for 'Shift+Tab' */
 export function shortcutKeys(combo: string) {
-	return combo.split(SEPARATOR_REGEX).map(key => KEY_LABELS[key] ?? key.toUpperCase());
+	return combo.split(SEPARATOR_REGEX).filter(Boolean).map(key => KEY_LABELS[key.toLowerCase()] ?? key.toUpperCase());
 }
 
 /* A title with its shortcut, like 'New receipt (N)', for the `title` of a button */
@@ -65,7 +67,7 @@ export function useEventListener<K extends keyof WindowEventMap>(
 
 // #region ShortcutOptions
 export interface ShortcutOptions {
-	description?: string; /* Lists the shortcut in the shortcuts sheet */
+	description?: string | (() => string); /* Lists the shortcut in the shortcuts sheet. A function follows a runtime language switch */
 	enabled?: () => boolean; /* While it returns false, it's as if the shortcut didn't exist */
 }
 // #endregion ShortcutOptions
@@ -84,7 +86,11 @@ export const shortcutBindings = reactive<ShortcutBinding[]>([]);
  * The newest wins, so the `n` of a page takes over the `n` of its layout
  */
 export function useShortcut(combo: string, handler: (event: KeyboardEvent) => void, options: ShortcutOptions = {}) {
-	const binding: ShortcutBinding = { combo: combo.toLowerCase(), handler, ...options };
+	const binding: ShortcutBinding = {
+		combo: combo.toLowerCase(),
+		handler,
+		...options, 
+	};
 	listen();
 	useActive(() => {
 		if(!shortcutBindings.includes(binding)) {
@@ -130,7 +136,10 @@ function onKeydown(event: KeyboardEvent) {
 		return;
 	}
 	if(!typing && shortcutBindings.some(candidate => candidate.combo.startsWith(`${combo} `))) {
-		pending = { combo, at: event.timeStamp };
+		pending = {
+			combo,
+			at: event.timeStamp, 
+		};
 	}
 }
 

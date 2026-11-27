@@ -2,8 +2,16 @@
 import { computed } from 'vue';
 import { shortcutKeys } from './shortcuts';
 
-const props = defineProps<{
-	combo: string; /* Keys joined with '+', and a space for sequences: 'mod+enter', 'n', 'g i'. mod is ⌘ on Mac and Ctrl elsewhere */
+const props = withDefaults(defineProps<{
+	combo?: string; /* Keys joined with '+', and a space for sequences: 'mod+enter', 'n', 'g i'. mod is ⌘ on Mac and Ctrl elsewhere */
+	size?: 'xs' | 'sm' | 'md' | 'lg'; /* Size of the keys */
+}>(), {
+	combo: '',
+	size: 'sm', 
+});
+
+defineSlots<{
+	default(): unknown; /* A key of your own instead of the combo, like an icon or a word */
 }>();
 
 const keys = computed(() => shortcutKeys(props.combo));
@@ -13,8 +21,10 @@ const keys = computed(() => shortcutKeys(props.combo));
 	<!-- A visual hint: what the shortcut does is already in the name of the button next to it -->
 	<span
 		class="lnx-kbd"
+		:class="`is-${size}`"
 		aria-hidden="true"
 	>
+		<kbd v-if="$slots.default"><slot /></kbd>
 		<kbd
 			v-for="(key, index) in keys"
 			:key="index"
@@ -39,9 +49,13 @@ const keys = computed(() => shortcutKeys(props.combo));
 		border-radius: var(--lnx-radius-2);
 		background: color-mix(in srgb, currentColor 6%, transparent);
 		color: inherit;
-		font: var(--lnx-font-weight-bold) 11px / 1 var(--lnx-font-family-body);
+		font: var(--lnx-font-weight-bold) var(--lnx-kbd-font-size, 11px) / 1 var(--lnx-font-family-mono);
 		font-variant-numeric: tabular-nums;
 	}
+
+	&.is-xs { --lnx-kbd-font-size: 10px; }
+	&.is-md { --lnx-kbd-font-size: 12px; }
+	&.is-lg { --lnx-kbd-font-size: 14px; }
 
 	:is(button, a) & {
 		opacity: .55;
