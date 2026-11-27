@@ -1,11 +1,16 @@
-import { onMounted, onUnmounted, Ref } from 'vue';
+import { onMounted, onUnmounted, Ref, toValue } from 'vue';
 
-export function onClickOutside(element: Ref<HTMLElement>, callbackOutside: () => void) {
+type Target = Ref<HTMLElement | null | undefined> | HTMLElement | null | undefined;
+
+/* Calls back when a press ends outside all the given elements, like the trigger and the content of a dropdown */
+export function onClickOutside(elements: Target | Target[], callbackOutside: () => void) {
+	const targets = Array.isArray(elements) ? elements : [elements];
+
 	function onClickOutside(event: MouseEvent | TouchEvent) {
-		const clickedEl = event.target;
+		const clickedEl = event.target as Node | null;
 		if(!clickedEl) { return; }
 
-		if((element.value as HTMLElement)?.contains(clickedEl as HTMLElement)) {
+		if(targets.some(target => toValue(target)?.contains(clickedEl))) {
 			return;
 		}
 

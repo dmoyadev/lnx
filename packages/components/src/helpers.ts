@@ -82,3 +82,15 @@ export function backdropListeners(close: () => void) {
 		},
 	};
 }
+
+/* Shows an element with popover="manual" in the top layer, above modal dialogs, where the browser supports it */
+export function showInTopLayer(element: Element | null | undefined) {
+	if(element instanceof HTMLElement && element.isConnected && 'showPopover' in element && !element.matches(':popover-open')) {
+		element.showPopover();
+	}
+}
+
+/* Where to teleport floating content: inside the open modal dialog, so it isn't inert, or the body */
+export function floatingTarget(from: Element | null | undefined): string | HTMLElement {
+	return (from?.closest('dialog[open]') as HTMLElement | null) ?? 'body';
+}

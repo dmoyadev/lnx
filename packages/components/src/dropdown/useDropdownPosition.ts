@@ -1,11 +1,11 @@
 import { nextTick, onMounted, onUnmounted, Ref } from 'vue';
-import { isOutOfViewport, OutOfView } from '../helpers';
-import { DROPDOWN_WIDTHS, DropdownWidth } from './types';
+import { DROPDOWN_PLACEMENTS, DROPDOWN_WIDTHS, DropdownPlacement, DropdownWidth } from './types';
 
 interface DropdownPositionOptions {
 	offsetX?: number;
 	offsetY?: number;
 	width?: DropdownWidth;
+	placement?: DropdownPlacement;
 }
 
 export function useDropdownPosition($dropdown: Ref<HTMLElement>, $handler: Ref<HTMLElement>, options: DropdownPositionOptions = {}) {
@@ -21,19 +21,31 @@ export function useDropdownPosition($dropdown: Ref<HTMLElement>, $handler: Ref<H
 		$dropdown.value.style.width = width === DROPDOWN_WIDTHS.ANCHOR ? `${handlerPosition.width}px` : '';
 		$dropdown.value.style.minWidth = width === DROPDOWN_WIDTHS.MIN_ANCHOR ? `${handlerPosition.width}px` : '';
 
-		// Keep it inside the viewport on the right when it is wider than the handler
 		const viewportWidth = window.innerWidth || document.documentElement.clientWidth;
-		const x = Math.max(0, Math.min(handlerPosition.x + offsetX, viewportWidth - $dropdown.value.offsetWidth));
-		$dropdown.value.style.transform = `translate(${x}px, ${handlerPosition.y + offsetY + handlerPosition.height}px)`;
+		const viewportHeight = window.innerHeight || document.documentElement.clientHeight;
+		const { offsetWidth, offsetHeight } = $dropdown.value;
+		const [side, align = 'center'] = (options.placement ?? DROPDOWN_PLACEMENTS.BOTTOM_START).split('-');
 
-		const isListOutOfViewport: OutOfView = isOutOfViewport($dropdown.value);
-		const dropdownHeight = $dropdown.value.offsetHeight;
+		const alignedX = {
+			start: handlerPosition.left,
+			center: handlerPosition.left + (handlerPosition.width - offsetWidth) / 2,
+			end: handlerPosition.right - offsetWidth,
+		}[align] ?? handlerPosition.left;
+		// Keep it inside the viewport when it is wider than the handler
+		const x = Math.max(0, Math.min(alignedX + offsetX, viewportWidth - offsetWidth));
 
-		// If is out of viewport botton and enough space on top
-		if (isListOutOfViewport.bottom && !isListOutOfViewport.top && (handlerPosition.top > dropdownHeight)) {
-			// A negative offsetY compensates content below the handler (helper/error messages), so it does not apply above it
-			$dropdown.value.style.transform = `translate(${x}px, ${handlerPosition.y - Math.max(offsetY, 0) - $dropdown.value.offsetHeight}px)`;
-		}
+		const below = handlerPosition.bottom + offsetY;
+		// A negative offsetY compensates content below the handler (helper/error messages), so it does not apply above it
+		const above = handlerPosition.top - Math.max(offsetY, 0) - offsetHeight;
+		// Flip to the other side when it doesn't fit and the other side has room
+		const fitsBelow = below + offsetHeight <= viewportHeight;
+		const fitsAbove = above >= 0;
+		const y = side === 'top'
+			? (fitsAbove || !fitsBelow ? above : below)
+			: (fitsBelow || !fitsAbove ? below : above);
+
+		$dropdown.value.style.transform = `translate(${x}px, ${y}px)`;
+		$dropdown.value.dataset.side = y === above ? 'top' : 'bottom';
 	}
 
 	let resizeObserver: ResizeObserver;
