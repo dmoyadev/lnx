@@ -33,6 +33,17 @@ export function toast(message: string, options: ToastOptions = {}) {
 	return item.id;
 }
 
+/**
+ * Shows a toast with an undo button, also with ⌘Z or Ctrl+Z, and returns its id
+ * @example showUndoToast('Receipt deleted', () => restoreReceipt(id))
+ */
+export function showUndoToast(message: string, undo: () => unknown, options: Omit<ToastOptions, 'undo'> = {}) {
+	return toast(message, {
+		...options,
+		undo, 
+	});
+}
+
 /* Closes a toast */
 export function dismiss(id: number) {
 	const index = toasts.findIndex(item => item.id === id);

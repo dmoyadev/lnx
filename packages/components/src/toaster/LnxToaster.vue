@@ -1,15 +1,43 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted } from 'vue';
+import { nextTick, onBeforeUnmount, onMounted, useTemplateRef, watch } from 'vue';
 import { BUTTON_VARIANTS, type ButtonVariant } from '../button/types';
 import { useLnxConfig } from '../config';
 import { LnxIcon } from '../icon';
 import { isMac, isTyping, LnxKbd, useEventListener } from '../shortcuts';
 import { dismiss, mountedToasters, toasts, undo } from './toast';
+import { TOASTER_PLACEMENTS, type Toast, type ToasterPlacement } from './types';
+
+withDefaults(defineProps<{
+	placement?: ToasterPlacement; /* Corner or edge of the screen where toasts show. Fine-tune it with the --lnx-toast-top/bottom/left/right tokens */
+}>(), { placement: TOASTER_PLACEMENTS.BOTTOM });
 
 const config = useLnxConfig();
 
-onMounted(() => mountedToasters.value++);
+// A popover is in the top layer, so toasts show above modal dialogs too
+const $toaster = useTemplateRef<{ $el: HTMLElement }>('$toaster');
+function bringToFront() {
+	const $el = $toaster.value?.$el;
+	if(!$el?.isConnected || !('showPopover' in $el)) { return; }
+	// The newest in the top layer is on top, so it's shown again over a dialog opened after it
+	if($el.matches(':popover-open')) { $el.hidePopover(); }
+	$el.showPopover();
+}
+onMounted(() => {
+	mountedToasters.value++;
+	bringToFront();
+});
 onBeforeUnmount(() => mountedToasters.value--);
+watch(() => toasts.length, async (length, previous) => {
+	if(length > previous) {
+		await nextTick();
+		bringToFront();
+	}
+});
+
+async function runAction(item: Toast) {
+	dismiss(item.id);
+	await item.action?.run();
+}
 
 const ICONS: Record<ButtonVariant, string> = {
 	[BUTTON_VARIANTS.PRIMARY]: 'lucide:circle-check',
@@ -35,8 +63,11 @@ useEventListener(window, 'keydown', (event) => {
 	<Teleport to="body">
 		<!-- Read out as they come, and danger ones right away -->
 		<TransitionGroup
+			ref="$toaster"
 			tag="ol"
 			class="lnx-toaster"
+			:class="`is-${placement}`"
+			popover="manual"
 			aria-live="polite"
 		>
 			<li
@@ -50,7 +81,21 @@ useEventListener(window, 'keydown', (event) => {
 					:icon="ICONS[item.variant]"
 					:size="18"
 				/>
-				<span class="message">{{ item.message }}</span>
+				<span class="message">
+					<strong
+						v-if="item.title"
+						class="title"
+					>{{ item.title }}</strong>
+					{{ item.message }}
+				</span>
+				<button
+					v-if="item.action"
+					type="button"
+					class="action"
+					@click="runAction(item)"
+				>
+					{{ item.action.label }}
+				</button>
 				<button
 					v-if="item.undo"
 					type="button"
@@ -85,19 +130,44 @@ useEventListener(window, 'keydown', (event) => {
 
 <style lang="scss">
 .lnx-toaster {
+	--lnx-toast-gap: var(--lnx-spacing-5);
+
 	position: fixed;
 	z-index: calc(var(--lnx-zindex-modal) + 1);
-	bottom: var(--lnx-spacing-5);
+	inset: auto;
+	bottom: var(--lnx-toast-bottom, var(--lnx-toast-gap));
 	left: 50%;
 	width: min(440px, 100vw - 2 * var(--lnx-spacing-4));
+	height: auto;
 	margin: 0;
 	padding: 0;
+	overflow: visible;
+	border: none;
+	background: none;
+	color: inherit;
 	translate: -50% 0;
 	display: flex;
 	flex-direction: column;
 	gap: var(--lnx-spacing-2);
 	list-style: none;
 	pointer-events: none;
+
+	&:is(.is-top, .is-top-left, .is-top-right) {
+		top: var(--lnx-toast-top, var(--lnx-toast-gap));
+		bottom: auto;
+		flex-direction: column-reverse;
+	}
+
+	&:is(.is-top-left, .is-bottom-left) {
+		left: var(--lnx-toast-left, var(--lnx-toast-gap));
+		translate: none;
+	}
+
+	&:is(.is-top-right, .is-bottom-right) {
+		left: auto;
+		right: var(--lnx-toast-right, var(--lnx-toast-gap));
+		translate: none;
+	}
 }
 
 .lnx-toast {
@@ -133,7 +203,13 @@ useEventListener(window, 'keydown', (event) => {
 
 	.message {
 		flex: 1;
+		display: flex;
+		flex-direction: column;
 		text-wrap: pretty;
+	}
+
+	.title {
+		font-weight: var(--lnx-font-weight-bold);
 	}
 
 	button {
@@ -154,7 +230,8 @@ useEventListener(window, 'keydown', (event) => {
 		}
 	}
 
-	.undo {
+	.undo,
+	.action {
 		padding: var(--lnx-spacing-1) var(--lnx-spacing-2);
 		gap: var(--lnx-spacing-2);
 		border-radius: var(--lnx-radius-2);
