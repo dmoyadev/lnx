@@ -1,14 +1,24 @@
 <script setup lang="ts">
-import { computed, ref, useAttrs, useId, watchPostEffect } from 'vue';
+import { computed, ref, useAttrs, useId, useSlots, watchPostEffect } from 'vue';
+import type { ControlSize } from '../helpers';
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
 	isLoading?: boolean; /* When loading, it is readonly and disabled */
 	hasError?: boolean; /* Indicates if it should show the error slot */
 	customValidity?: string; /* The error message of the textarea. It is the default value for the `error` slot */
 	autoGrow?: boolean; /* Grows with the text, from `rows` up to `maxRows`. Where the browser has no `field-sizing`, it keeps its size */
 	maxRows?: number; /* With `autoGrow`, the rows it grows up to before it scrolls */
 	showCount?: boolean; /* With `maxlength`, shows how many characters are used, like 120/500 */
-}>();
+	maxlength?: number | string; /* Most characters it takes */
+	resize?: 'none' | 'vertical' | 'horizontal' | 'both'; /* Which way the user can resize it by dragging its corner */
+	size?: ControlSize; /* Text size and padding: sm, md or lg. Same as the lnx-size-* classes */
+}>(), {
+	maxlength: undefined,
+	resize: 'vertical',
+	size: undefined,
+	maxRows: undefined,
+	customValidity: undefined, 
+});
 
 defineSlots<{
 	default(): unknown; /* The label of the textarea */
@@ -22,7 +32,10 @@ const model = defineModel<string>();
 defineOptions({ inheritAttrs: false });
 
 const $attrs = useAttrs();
+const $slots = useSlots();
 const id = useId();
+const helperId = useId();
+const errorId = useId();
 const textareaAttrs = computed(() => {
 	// eslint-disable-next-line @typescript-eslint/no-unused-vars
 	const { class: _class, style, ...rest } = $attrs;
@@ -30,7 +43,13 @@ const textareaAttrs = computed(() => {
 });
 const isReadonly = computed(() => props.isLoading || !!('readonly' in $attrs && ($attrs.readonly || $attrs.readonly === '')));
 const isDisabled = computed(() => props.isLoading || !!('disabled' in $attrs && ($attrs.disabled || $attrs.disabled === '')));
-const maxlength = computed(() => Number($attrs.maxlength ?? $attrs['max-length']) || undefined);
+const maxlength = computed(() => Number(props.maxlength ?? $attrs['max-length']) || undefined);
+const showError = computed(() => !props.isLoading && props.hasError);
+const describedBy = computed(() => [
+	$attrs['aria-describedby'],
+	$slots.helper ? helperId : undefined,
+	showError.value ? errorId : undefined,
+].filter(Boolean).join(' ') || undefined);
 const rows = computed(() => Number($attrs.rows) || 2);
 
 const $textarea = ref<HTMLTextAreaElement>();
@@ -43,7 +62,7 @@ watchPostEffect(() => {
 <template>
 	<div
 		class="lnx-textarea"
-		:class="$attrs.class"
+		:class="[$attrs.class, size && `lnx-size-${size}`]"
 		:style="$attrs.style"
 	>
 		<label :class="{ 'has-error': hasError }">
@@ -59,9 +78,12 @@ watchPostEffect(() => {
 				ref="$textarea"
 				v-model="model"
 				:class="{ 'is-auto-grow': autoGrow }"
-				:style="{ '--lnx-textarea-rows': rows, '--lnx-textarea-max-rows': maxRows }"
+				:style="{ '--lnx-textarea-rows': rows, '--lnx-textarea-max-rows': maxRows, resize }"
+				:maxlength="maxlength"
 				:readonly="isReadonly"
 				:disabled="isDisabled"
+				:aria-invalid="hasError || undefined"
+				:aria-describedby="describedBy"
 			/>
 		</label>
 
@@ -71,6 +93,7 @@ watchPostEffect(() => {
 		>
 			<p
 				v-if="!!$slots.helper"
+				:id="helperId"
 				class="helper"
 			>
 				<slot name="helper" />
@@ -84,7 +107,8 @@ watchPostEffect(() => {
 		</div>
 
 		<p
-			v-if="!isLoading && hasError"
+			v-if="showError"
+			:id="errorId"
 			class="error"
 		>
 			<slot name="error">
