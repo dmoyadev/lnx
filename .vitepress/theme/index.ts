@@ -1,7 +1,5 @@
-import { h } from 'vue';
 import { Theme } from 'vitepress';
 import DefaultTheme from 'vitepress/theme';
-import HomeHeroDemo from '../components/HomeHeroDemo.vue';
 import ThemeSwitcher from '../components/ThemeSwitcher.vue';
 import DemoContainer from '../components/DemoContainer.vue';
 import ComponentChanger from '../components/ComponentChanger.vue';
@@ -14,8 +12,6 @@ import './custom.scss';
 
 export default {
 	extends: DefaultTheme,
-
-	Layout: () => h(DefaultTheme.Layout, null, { 'home-hero-image': () => h(HomeHeroDemo) }),
 
 	enhanceApp: ({ app }) => {
 		app.component('DemoContainer', DemoContainer);

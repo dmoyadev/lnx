@@ -1,23 +1,10 @@
 <script setup lang="ts">
-import { onMounted, ref, watch } from 'vue';
+import { onMounted, watch } from 'vue';
 import { LnxIcon } from '../../packages/components/src/icon';
+import { selectedTheme, Themes } from './theme';
 
 defineProps<{ screenMenu?: boolean }>();
 
-const Themes = {
-	BOBCAT: {
-		name: 'bobcat',
-		color: '#7fc1dc',
-		icon: 'mingcute:snow-fill',
-	},
-	IBERIAN: {
-		name: 'iberian',
-		color: '#ec9c5d',
-		icon: 'material-symbols:forest-outline-rounded',
-	},
-} as const;
-
-const selectedTheme = ref<typeof Themes[keyof typeof Themes]>(Themes.BOBCAT);
 onMounted(() => {
 	/* The `head` script in config.ts already applied the saved theme */
 	selectedTheme.value = Object.values(Themes).find(t => t.name === document.documentElement.dataset.theme) ?? Themes.BOBCAT;
