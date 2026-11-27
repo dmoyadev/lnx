@@ -25,6 +25,7 @@ export * from './radio-group';
 export * from './switch';
 export * from './tabs';
 export * from './spinner';
+export * from './menu';
 export * from './badge';
 export * from './chip';
 export * from './card';
