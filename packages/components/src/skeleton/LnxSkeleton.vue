@@ -8,7 +8,13 @@ const props = withDefaults(defineProps<{
 	width?: string; /* Any CSS width. By default, the whole width, or `size` */
 	height?: string; /* Any CSS height. By default, the height of the text of the variant, or `size` */
 	size?: string; /* Width and height at once, for circles and squares */
+	radius?: string; /* Any CSS border radius, instead of the one of the variant */
+	aspectRatio?: string | number; /* Any CSS aspect ratio, like '16 / 9', for images. The height follows the width */
+	animated?: boolean; /* Shows the shine that sweeps over it */
 }>(), {
+	radius: undefined,
+	aspectRatio: undefined,
+	animated: true,
 	variant: SKELETON_VARIANTS.TEXT,
 	lines: 1,
 	width: undefined,
@@ -18,8 +24,11 @@ const props = withDefaults(defineProps<{
 
 const style = computed(() => ({
 	width: props.width ?? props.size,
-	height: props.height ?? props.size,
+	height: props.height ?? props.size ?? (props.aspectRatio ? 'auto' : undefined),
+	borderRadius: props.radius,
+	aspectRatio: props.aspectRatio,
 }));
+const classes = computed(() => ['lnx-skeleton', `lnx-skeleton--${props.variant}`, { 'is-static': !props.animated }]);
 </script>
 
 <template>
@@ -32,13 +41,13 @@ const style = computed(() => ({
 		<span
 			v-for="line in lines"
 			:key="line"
-			:class="['lnx-skeleton', `lnx-skeleton--${variant}`]"
-			:style="{ height, width: line === lines ? '60%' : undefined }"
+			:class="classes"
+			:style="{ height, borderRadius: radius, width: line === lines ? '60%' : undefined }"
 		/>
 	</span>
 	<span
 		v-else
-		:class="['lnx-skeleton', `lnx-skeleton--${variant}`]"
+		:class="classes"
 		:style
 		aria-hidden="true"
 	/>

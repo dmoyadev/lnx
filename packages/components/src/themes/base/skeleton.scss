@@ -5,6 +5,7 @@
 :root {
 	--lnx-skeleton-color: var(--lnx-color-gray-bg);
 	--lnx-skeleton-shine: var(--lnx-color-gray-bg-accent);
+	--lnx-skeleton-card-height: 160px;
 }
 
 .lnx-skeleton {
@@ -62,6 +63,15 @@
 	&--rect {
 		height: 75px;
 		border-radius: var(--lnx-radius-2);
+	}
+
+	&--card {
+		height: var(--lnx-skeleton-card-height);
+		border-radius: var(--lnx-surface-radius);
+	}
+
+	&.is-static::after {
+		display: none;
 	}
 }
 
