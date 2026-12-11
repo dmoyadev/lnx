@@ -48,7 +48,7 @@ export function useDropdownPosition($dropdown: Ref<HTMLElement>, $handler: Ref<H
 		$dropdown.value.dataset.side = y === above ? 'top' : 'bottom';
 	}
 
-	let resizeObserver: ResizeObserver;
+	let resizeObserver: ResizeObserver | undefined;
 	onMounted(() => {
 		addEventListener('resize', calculatePosition);
 		// capture: also scrolls of inner containers
@@ -56,13 +56,17 @@ export function useDropdownPosition($dropdown: Ref<HTMLElement>, $handler: Ref<H
 			capture: true,
 			passive: true,
 		});
-		resizeObserver = new ResizeObserver(calculatePosition);
-		resizeObserver.observe($handler.value);
+		if ($handler.value && typeof ResizeObserver !== 'undefined') {
+			resizeObserver = new ResizeObserver(calculatePosition);
+			resizeObserver.observe($handler.value);
+		}
 	});
 	onUnmounted(() => {
 		removeEventListener('resize', calculatePosition);
 		removeEventListener('scroll', calculatePosition, { capture: true });
-		resizeObserver.disconnect();
+		// Unmounted before onMounted ran (async parent, fast navigation): there may be no observer
+		resizeObserver?.disconnect();
+		resizeObserver = undefined;
 	});
 
 	return { calculatePosition };
