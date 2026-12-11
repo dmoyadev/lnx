@@ -5,6 +5,15 @@
 
 Here new features, changes in the UI/UX, bug fixes, refactors and new documentation added will be registered.
 
+## [v0.12.1](https://github.com/dmoyadev/lnx/compare/v0.12.0...v0.12.1)
+
+<small>📅 Released on: 11 December 2026</small>
+
+- 🐛 [`[confirm]`](https://lnx.dmoya.dev/components/confirm) Avoid a duplicate confirm host after one is removed before it finishes mounting [`17a2b1a`](https://github.com/dmoyadev/lnx/commit/17a2b1ab8a0e20d035b8ab9a428adae2429cbd73) <small>Daniel Moya</small>
+- 🐛 [`[toaster]`](https://lnx.dmoya.dev/components/toaster) Avoid a duplicate toaster after one is removed before it finishes mounting [`990b5fd`](https://github.com/dmoyadev/lnx/commit/990b5fd2472885135b7cd33a185acfa208a2a8dd) <small>Daniel Moya</small>
+- 🐛 [`[tabs]`](https://lnx.dmoya.dev/components/tabs) Avoid an error when the tab bar is missing or the browser has no ResizeObserver [`bc00207`](https://github.com/dmoyadev/lnx/commit/bc00207bf5ead317014be35043e2b010a59daab1) <small>Daniel Moya</small>
+- 🐛 [`[dropdown]`](https://lnx.dmoya.dev/components/dropdown) Avoid an error when a dropdown or select is removed before it finishes mounting [`f6ce5e3`](https://github.com/dmoyadev/lnx/commit/f6ce5e309d127bb5193c291ce2e4d4932be5d1eb) <small>Daniel Moya</small>
+
 ## [v0.12.0](https://github.com/dmoyadev/lnx/compare/v0.11.0...v0.12.0)
 
 <small>📅 Released on: 27 November 2026</small>
