@@ -9,8 +9,15 @@ const config = useLnxConfig();
 const titleId = useId();
 const messageId = useId();
 
-onMounted(() => mountedConfirmHosts.value++);
-onBeforeUnmount(() => mountedConfirmHosts.value--);
+// Unmounted before mounting (async parent, fast navigation) never counted, so it must not discount
+let counted = false;
+onMounted(() => {
+	mountedConfirmHosts.value++;
+	counted = true;
+});
+onBeforeUnmount(() => {
+	if(counted) { mountedConfirmHosts.value--; }
+});
 
 const current = computed(() => confirmQueue[0]);
 const variant = computed(() => current.value?.variant ?? BUTTON_VARIANTS.PRIMARY);
