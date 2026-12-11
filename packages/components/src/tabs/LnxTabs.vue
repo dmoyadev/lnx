@@ -125,8 +125,10 @@ watch(() => props.tabs, async () => {
 let observer: ResizeObserver | undefined;
 onMounted(() => {
 	placeIndicator();
-	observer = new ResizeObserver(placeIndicator);
-	observer.observe($tablist.value!);
+	if ($tablist.value && typeof ResizeObserver !== 'undefined') {
+		observer = new ResizeObserver(placeIndicator);
+		observer.observe($tablist.value);
+	}
 });
 onBeforeUnmount(() => observer?.disconnect());
 
