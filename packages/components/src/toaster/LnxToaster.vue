@@ -22,11 +22,16 @@ function bringToFront() {
 	if($el.matches(':popover-open')) { $el.hidePopover(); }
 	$el.showPopover();
 }
+// Unmounted before mounting (async parent, fast navigation) never counted, so it must not discount
+let counted = false;
 onMounted(() => {
 	mountedToasters.value++;
+	counted = true;
 	bringToFront();
 });
-onBeforeUnmount(() => mountedToasters.value--);
+onBeforeUnmount(() => {
+	if(counted) { mountedToasters.value--; }
+});
 watch(() => toasts.length, async (length, previous) => {
 	if(length > previous) {
 		await nextTick();
